@@ -851,7 +851,7 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="brand-subtitle-top">Sở Giáo Dục & Đào Tạo • Hệ Thống Khảo Thí Cục Bộ (Offline)</div>
+                        <div class="brand-subtitle-top">Sở Giáo Dục và Đào Tạo Tây Ninh </div>
                         <h1 class="brand-title">PHÂN CÔNG GIÁM THỊ GÁC KIỂM TRA</h1>
                         <div class="brand-event">KIỂM TRA CUỐI HỌC KỲ 1, NĂM HỌC 2026-2027 — TRƯỜNG THPT LÊ DUẨN</div>
                     </div>
@@ -927,7 +927,7 @@
                             <div class="stat-pills">
                                 <span class="pill pill-blue">Tổng: <strong id="stat-total">31</strong> GV</span>
                                 <span class="pill pill-green">Tham gia gác: <strong id="stat-active">23</strong> GV</span>
-                                <span class="pill pill-purple">Công tác khác: <strong id="stat-other">8</strong> GV</span>
+                                <span class="pill pill-purple">Dự phòng / khác: <strong id="stat-other">8</strong> GV</span>
                                 <span class="pill pill-amber">Phòng thi: <strong id="stat-rooms">18</strong> phòng</span>
                             </div>
                             <div style="display: flex; gap: 8px;">
@@ -959,6 +959,7 @@
                                     <label class="form-label" for="new-teacher-status">Phân loại nhiệm vụ</label>
                                     <select id="new-teacher-status" class="form-control">
                                         <option value="active">Tham gia gác kiểm tra</option>
+                                        <option value="reserve">Giám thị dự phòng</option>
                                         <option value="other">Không gác (Công tác khác)</option>
                                     </select>
                                 </div>
@@ -983,6 +984,7 @@
                             <select id="filter-status-select" class="form-control" style="width: auto; padding: 6px 10px; font-size: 12.5px;">
                                 <option value="all">Tất cả giáo viên (31)</option>
                                 <option value="active">Nhóm tham gia gác</option>
+                                <option value="reserve">Nhóm giám thị dự phòng</option>
                                 <option value="other">Nhóm công tác khác</option>
                             </select>
                             <input type="text" id="search-teacher-input" class="form-control" placeholder="Tìm mã GT hoặc họ tên..." style="width: 210px; padding: 6px 10px; font-size: 12.5px;">
@@ -1055,6 +1057,11 @@
                                     </div>
                                 </div>
                                 <div class="form-group">
+                                    <label class="form-label" for="session-room-count">Số phòng kiểm tra của buổi này *</label>
+                                    <input type="number" id="session-room-count" class="form-control" min="1" max="60" value="18" required>
+                                    <p class="card-desc">Nhập số phòng thực tế theo ban Tự nhiên / Xã hội; có thể chỉnh riêng từng buổi.</p>
+                                </div>
+                                <div class="form-group">
                                     <label class="form-label" for="session-subject">Môn kiểm tra *</label>
                                     <input type="text" id="session-subject" class="form-control" placeholder="VD: Hóa học / Địa lý" required>
                                 </div>
@@ -1085,6 +1092,7 @@
                                             <th>Buổi</th>
                                             <th>Giờ Làm Bài</th>
                                             <th>Môn Kiểm Tra</th>
+                                            <th style="width:100px;">Số phòng</th>
                                             <th style="width: 60px; text-align: center;">Xóa</th>
                                         </tr>
                                     </thead>
@@ -1322,7 +1330,7 @@
             // 3. THUẬT TOÁN PHÂN CÔNG GIÁM THỊ (CHỐNG TRÙNG PHÒNG + HÀNH LANG)
             // =========================================================================
             function runAutoAssignment(silent) {
-                const activeTeachers = state.teachers.filter(t => t.status !== 'other');
+                const activeTeachers = state.teachers.filter(t => t.status === 'active');
                 if (activeTeachers.length === 0) {
                     if (!silent) showToast('Không có giáo viên nào ở trạng thái "Tham gia gác"!', 'error');
                     return;
@@ -1332,7 +1340,6 @@
                     return;
                 }
 
-                const numRooms = state.roomCount;
                 let bestAssignments = null;
                 let minConflicts = Infinity;
 
@@ -1349,6 +1356,7 @@
 
                     for (let sIdx = 0; sIdx < state.sessions.length; sIdx++) {
                         const session = state.sessions[sIdx];
+                        const numRooms = Math.max(1, Math.min(60, Number(session.roomCount || state.roomCount)));
                         // Xáo trộn ngẫu nhiên và ưu tiên người gác ít buổi hơn lên trước
                         const pool = shuffle([...activeTeachers]).sort((a, b) => roomDutyCounter[a.id] - roomDutyCounter[b.id]);
 
@@ -1492,17 +1500,20 @@
 
             function updateCounters() {
                 const total = state.teachers.length;
-                const active = state.teachers.filter(t => t.status !== 'other').length;
-                const other = total - active;
+                const active = state.teachers.filter(t => t.status === 'active').length;
+                const reserve = state.teachers.filter(t => t.status === 'reserve').length;
+                const other = state.teachers.filter(t => t.status === 'other').length;
 
                 document.getElementById('nav-count-teachers').textContent = total;
                 document.getElementById('nav-count-sessions').textContent = state.sessions.length;
                 document.getElementById('stat-total').textContent = total;
                 document.getElementById('stat-active').textContent = active;
-                document.getElementById('stat-other').textContent = other;
+                document.getElementById('stat-other').textContent = other + reserve;
                 document.getElementById('stat-rooms').textContent = state.roomCount;
                 document.getElementById('config-room-count').value = state.roomCount;
                 document.getElementById('lbl-room-count').textContent = state.roomCount;
+                const sessionRoomInput = document.getElementById('session-room-count');
+                if (sessionRoomInput && !sessionRoomInput.dataset.userEditing) sessionRoomInput.value = state.roomCount;
             }
 
             function renderTeachersTable() {
@@ -1512,7 +1523,8 @@
 
                 const list = state.teachers.filter(t => {
                     const matchStatus = filterVal === 'all' ||
-                        (filterVal === 'active' && t.status !== 'other') ||
+                        (filterVal === 'active' && t.status === 'active') ||
+                        (filterVal === 'reserve' && t.status === 'reserve') ||
                         (filterVal === 'other' && t.status === 'other');
                     const matchText = !keyword ||
                         t.code.toLowerCase().includes(keyword) ||
@@ -1529,6 +1541,7 @@
 
                 tbody.innerHTML = list.map((t, idx) => {
                     const isOther = t.status === 'other';
+                    const isReserve = t.status === 'reserve';
                     return `
                         <tr class="${isOther ? 'row-other' : ''}" data-id="${t.id}">
                             <td style="text-align: center; color: var(--slate-500); font-weight: 600;">${idx + 1}</td>
@@ -1542,9 +1555,11 @@
                                 <input type="text" class="inline-input js-edit-teacher" data-field="dept" placeholder="—" value="${escapeHtml(t.dept || '')}">
                             </td>
                             <td>
-                                <button type="button" class="status-toggle-btn ${isOther ? 'status-other' : 'status-active'} js-toggle-status">
-                                    ${isOther ? '✕ Không gác (Công tác khác)' : '✓ Tham gia gác kiểm tra'}
-                                </button>
+                                <select class="form-control js-teacher-status" style="min-width:190px;padding:6px;font-size:12px;">
+                                    <option value="active" ${t.status === 'active' ? 'selected' : ''}>✓ Tham gia gác kiểm tra</option>
+                                    <option value="reserve" ${isReserve ? 'selected' : ''}>★ Giám thị dự phòng</option>
+                                    <option value="other" ${isOther ? 'selected' : ''}>✕ Công tác khác</option>
+                                </select>
                             </td>
                             <td>
                                 <input type="text" class="inline-input js-edit-teacher" data-field="note" placeholder="${isOther ? 'Nhập nhiệm vụ công tác khác...' : 'Ghi chú...'}" value="${escapeHtml(t.note || '')}">
@@ -1560,7 +1575,7 @@
             function renderSessionsTable() {
                 const tbody = document.getElementById('sessions-table-body');
                 if (state.sessions.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px; color: var(--slate-400);">Chưa có buổi kiểm tra nào. Hãy thêm ở cột bên trái.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px; color: var(--slate-400);">Chưa có buổi kiểm tra nào. Hãy thêm ở cột bên trái.</td></tr>';
                     return;
                 }
 
@@ -1571,6 +1586,7 @@
                         <td>${escapeHtml(s.shift)}</td>
                         <td style="color: var(--slate-600);">${escapeHtml(s.time)}</td>
                         <td style="font-weight: 700; color: var(--primary-800);">${escapeHtml(s.subject)}</td>
+                        <td><input type="number" min="1" max="60" class="form-control js-session-rooms" value="${Number(s.roomCount || state.roomCount)}" style="width:76px;padding:5px;" title="Số phòng riêng của buổi này"></td>
                         <td style="text-align: center;">
                             <button type="button" class="btn btn-danger-text btn-sm js-delete-session" title="Xóa buổi thi">✕</button>
                         </td>
@@ -1596,12 +1612,14 @@
                 }
 
                 const otherTeachers = state.teachers.filter(t => t.status === 'other');
+                const reserveTeachers = state.teachers.filter(t => t.status === 'reserve');
 
                 container.innerHTML = state.sessions.map((s, sIdx) => {
                     const ass = state.assignments[s.id] || { rooms: {}, corridor: [] };
                     let roomsCards = '';
 
-                    for (let r = 1; r <= state.roomCount; r++) {
+                    const sessionRoomCount = Math.max(1, Number(s.roomCount || state.roomCount));
+                    for (let r = 1; r <= sessionRoomCount; r++) {
                         const tId = ass.rooms[r];
                         const teacher = state.teachers.find(t => t.id === tId);
                         const isConflict = tId && conflictKeys.has(`${tId}_${r}`);
@@ -1636,7 +1654,7 @@
                                         (${formatDateVN(s.date)} • ${escapeHtml(s.shift)} • ${escapeHtml(s.time)})
                                     </span>
                                 </div>
-                                <span style="font-size: 12px; color: var(--slate-500);">18 phòng thi • ${corridorList.length} hành lang • ${otherTeachers.length} công tác khác</span>
+                                <span style="font-size: 12px; color: var(--slate-500);">${sessionRoomCount} phòng thi • ${corridorList.length} hành lang • ${otherTeachers.length} công tác khác</span>
                             </div>
 
                             <div class="rooms-grid">${roomsCards}</div>
@@ -1644,7 +1662,7 @@
                             <!-- Giám thị hành lang (dư ra so với 18 phòng) -->
                             <div class="extra-duty-panel panel-corridor">
                                 <div style="font-size: 12.5px; font-weight: 800; color: var(--amber-800); text-transform: uppercase;">
-                                    Giám Thị Hành Lang / Dự Bị (${corridorList.length} giáo viên dư so với ${state.roomCount} phòng)
+                                    Giám Thị Hành Lang / Dự Bị (${corridorList.length} giáo viên dư so với ${sessionRoomCount} phòng)
                                 </div>
                                 ${corridorList.length > 0 ? `
                                     <div class="extra-grid">
@@ -1657,6 +1675,13 @@
                                     </div>
                                 ` : `<div style="font-size: 12px; color: var(--slate-600); margin-top: 4px;">Không có giám thị dư ngoài hành lang.</div>`}
                             </div>
+
+                            <!-- Giám thị dự phòng: không đưa vào phân công phòng/hành lang -->
+                            ${reserveTeachers.length > 0 ? `
+                                <div class="extra-duty-panel" style="background:var(--emerald-50);border-color:var(--emerald-100);">
+                                    <div style="font-size:12.5px;font-weight:800;color:var(--emerald-700);text-transform:uppercase;">Giám thị dự phòng — Không phân công (${reserveTeachers.length} giáo viên)</div>
+                                    <div class="extra-grid">${reserveTeachers.map(t => `<div class="extra-chip"><strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}<div style="font-size:11px;color:var(--emerald-700);">Chỉ điều động khi cần thay thế</div></div>`).join('')}</div>
+                                </div>` : ''}
 
                             <!-- Giáo viên không gác - điều động công tác khác -->
                             ${otherTeachers.length > 0 ? `
@@ -1705,6 +1730,7 @@
 
                 let tbody = state.teachers.map((t, idx) => {
                     const isOther = t.status === 'other';
+                    const isReserve = t.status === 'reserve';
                     let roomCnt = 0;
                     let corridorCnt = 0;
                     const seenRooms = new Set();
@@ -1713,6 +1739,7 @@
                         if (isOther) {
                             return `<td style="color: var(--purple-800); font-size: 12px;">${escapeHtml(t.note || 'Công tác khác')}</td>`;
                         }
+                        if (isReserve) return '<td style="color:var(--emerald-700);font-size:12px;font-weight:700;">Dự phòng</td>';
                         const ass = state.assignments[s.id];
                         if (!ass) return '<td>—</td>';
                         const rEntry = Object.entries(ass.rooms || {}).find(([r, pid]) => pid === t.id);
@@ -1733,11 +1760,11 @@
                     return `
                         <tr class="${isOther ? 'row-other' : ''}">
                             <td style="text-align: center; color: var(--slate-500);">${idx + 1}</td>
-                            <td style="font-weight: 700; color: ${isOther ? 'var(--purple-800)' : 'var(--primary-800)'};">${escapeHtml(t.code)}</td>
+                            <td style="font-weight: 700; color: ${isOther ? 'var(--purple-800)' : (isReserve ? 'var(--emerald-700)' : 'var(--primary-800)')};">${escapeHtml(t.code)}</td>
                             <td style="font-weight: 600;">${escapeHtml(t.name)}</td>
                             ${cols}
-                            <td style="text-align: center; font-weight: 700;">${isOther ? '—' : roomCnt}</td>
-                            <td style="text-align: center; font-weight: 700; color: var(--amber-800);">${isOther ? '—' : corridorCnt}</td>
+                            <td style="text-align: center; font-weight: 700;">${(isOther || isReserve) ? '—' : roomCnt}</td>
+                            <td style="text-align: center; font-weight: 700; color: var(--amber-800);">${(isOther || isReserve) ? '—' : corridorCnt}</td>
                         </tr>
                     `;
                 }).join('');
@@ -1748,7 +1775,7 @@
             function renderPrintPreview() {
                 const container = document.getElementById('print-document-container');
                 const otherTeachers = state.teachers.filter(t => t.status === 'other');
-                const activeCount = state.teachers.length - otherTeachers.length;
+                const activeCount = state.teachers.filter(t => t.status === 'active').length;
 
                 let headerCols = state.sessions.map((s, idx) => `
                     <th>
@@ -1758,8 +1785,10 @@
                 `).join('');
 
                 let bodyRows = '';
-                for (let r = 1; r <= state.roomCount; r++) {
+                const maxRooms = Math.max(1, ...state.sessions.map(s => Number(s.roomCount || state.roomCount)));
+                for (let r = 1; r <= maxRooms; r++) {
                     const cells = state.sessions.map(s => {
+                        if (r > Number(s.roomCount || state.roomCount)) return '<td>—</td>';
                         const ass = state.assignments[s.id] || { rooms: {} };
                         const t = state.teachers.find(item => item.id === ass.rooms[r]);
                         return `<td>${t ? `<strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}` : ''}</td>`;
@@ -1780,6 +1809,11 @@
                     return `<td style="vertical-align: top;">${list.map((t, i) => `<div>${i + 1}. <strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}</div>`).join('')}</td>`;
                 }).join('');
 
+                let reservePrintRow = '';
+                const reserveTeachers = state.teachers.filter(t => t.status === 'reserve');
+                if (reserveTeachers.length > 0) {
+                    reservePrintRow = `<tr><td colspan="2" style="text-align:center;font-weight:bold;">Giám thị dự phòng<br>(${reserveTeachers.length} GV)</td><td colspan="${state.sessions.length}">${reserveTeachers.map((t,i) => `${i+1}. <strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}`).join('<br>')}</td></tr>`;
+                }
                 let otherPrintRow = '';
                 if (otherTeachers.length > 0) {
                     otherPrintRow = `
@@ -1826,6 +1860,7 @@
                                 <td colspan="2" style="text-align: center; font-weight: bold;">Giám thị hành lang / Dự bị</td>
                                 ${corridorCells}
                             </tr>
+                            ${reservePrintRow}
                             ${otherPrintRow}
                         </tbody>
                     </table>
@@ -2079,9 +2114,11 @@
                     ['STT', 'Phòng kiểm tra', ...state.sessions.map((s, i) => `Buổi ${i + 1}: ${s.subject} (${formatDateVN(s.date)} - ${s.shift})`)]
                 ];
 
-                for (let r = 1; r <= state.roomCount; r++) {
+                const maxRooms = Math.max(1, ...state.sessions.map(s => Number(s.roomCount || state.roomCount)));
+                for (let r = 1; r <= maxRooms; r++) {
                     const row = [r, formatRoom(r)];
                     state.sessions.forEach(s => {
+                        if (r > Number(s.roomCount || state.roomCount)) { row.push(''); return; }
                         const ass = state.assignments[s.id] || { rooms: {} };
                         const t = state.teachers.find(item => item.id === ass.rooms[r]);
                         row.push(t ? `${t.code} - ${t.name}` : '');
@@ -2097,6 +2134,8 @@
                 });
                 rows.push(corridorRow);
 
+                const reserveTeachers = state.teachers.filter(t => t.status === 'reserve');
+                if (reserveTeachers.length) rows.push(['', `Giám thị dự phòng (${reserveTeachers.length} GV)`, reserveTeachers.map(t => `${t.code} - ${t.name}`).join('; ')]);
                 if (otherTeachers.length > 0) {
                     rows.push(['', `Không gác - Công tác khác (${otherTeachers.length} GV)`, otherTeachers.map(t => `${t.code} - ${t.name}${t.note ? ` (${t.note})` : ''}`).join('; ')]);
                 }
@@ -2124,9 +2163,11 @@
                     ['STT', 'Phòng kiểm tra', ...state.sessions.map((s, i) => `Buổi ${i + 1}: ${s.subject} (${formatDateVN(s.date)} - ${s.shift})`)]
                 ];
 
-                for (let r = 1; r <= state.roomCount; r++) {
+                const maxRooms = Math.max(1, ...state.sessions.map(s => Number(s.roomCount || state.roomCount)));
+                for (let r = 1; r <= maxRooms; r++) {
                     const row = [r, formatRoom(r)];
                     state.sessions.forEach(s => {
+                        if (r > Number(s.roomCount || state.roomCount)) { row.push(''); return; }
                         const ass = state.assignments[s.id] || { rooms: {} };
                         const t = state.teachers.find(item => item.id === ass.rooms[r]);
                         row.push(t ? `${t.code} - ${t.name}` : '');
@@ -2142,6 +2183,8 @@
                 });
                 ws1Data.push(corridorRow);
 
+                const reserveTeachers = state.teachers.filter(t => t.status === 'reserve');
+                if (reserveTeachers.length) ws1Data.push(['', `Giám thị dự phòng (${reserveTeachers.length} GV)`, reserveTeachers.map((t,i) => `${i+1}. ${t.code} - ${t.name}`).join('\\n')]);
                 if (otherTeachers.length > 0) {
                     ws1Data.push(['', `Không gác - Công tác khác (${otherTeachers.length} GV)`, otherTeachers.map((t, i) => `${i + 1}. ${t.code} - ${t.name}${t.note ? ` (${t.note})` : ''}`).join('\n')]);
                 }
@@ -2267,6 +2310,30 @@
                     }
                 });
 
+                teachersTbody.addEventListener('change', function(e) {
+                    const select = e.target.closest('.js-teacher-status');
+                    if (!select) return;
+                    const tr = select.closest('tr');
+                    const teacher = state.teachers.find(t => t.id === tr.getAttribute('data-id'));
+                    if (!teacher) return;
+                    teacher.status = select.value;
+                    if (state.sessions.length) runAutoAssignment(true);
+                    saveState(); renderAll();
+                    showToast(`Đã cập nhật phân loại: ${teacher.name}`, 'success');
+                });
+
+                document.getElementById('sessions-table-body').addEventListener('change', function(e) {
+                    const input = e.target.closest('.js-session-rooms');
+                    if (!input) return;
+                    const tr = input.closest('tr');
+                    const session = state.sessions.find(x => x.id === tr.getAttribute('data-sid'));
+                    if (!session) return;
+                    session.roomCount = Math.max(1, Math.min(60, Number(input.value) || 1));
+                    if (state.assignments[session.id]) delete state.assignments[session.id];
+                    runAutoAssignment(true); saveState(); renderAll();
+                    showToast(`Đã cập nhật ${session.subject}: ${session.roomCount} phòng`, 'success');
+                });
+
                 teachersTbody.addEventListener('click', function(e) {
                     const tr = e.target.closest('tr');
                     if (!tr) return;
@@ -2274,13 +2341,7 @@
                     const teacher = state.teachers.find(t => t.id === id);
                     if (!teacher) return;
 
-                    if (e.target.closest('.js-toggle-status')) {
-                        teacher.status = teacher.status === 'other' ? 'active' : 'other';
-                        if (state.sessions.length > 0) runAutoAssignment(true);
-                        saveState();
-                        renderAll();
-                        showToast(`Đã chuyển ${teacher.name} sang: ${teacher.status === 'other' ? 'Không gác (Công tác khác)' : 'Tham gia gác kiểm tra'}`, 'info');
-                    } else if (e.target.closest('.js-delete-teacher')) {
+                    if (e.target.closest('.js-delete-teacher')) {
                         showConfirmDialog('Xóa giáo viên', `Xóa "${teacher.name}" (${teacher.code}) khỏi danh sách?`, function() {
                             state.teachers = state.teachers.filter(t => t.id !== id);
                             if (state.sessions.length > 0) runAutoAssignment(true);
@@ -2325,7 +2386,8 @@
                         date: date,
                         shift: shift,
                         time: time,
-                        subject: subject
+                        subject: subject,
+                        roomCount: Math.max(1, Math.min(60, Number(document.getElementById('session-room-count').value) || state.roomCount))
                     });
                     subjectEl.value = '';
                     runAutoAssignment(true);
