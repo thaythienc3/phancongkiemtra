@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phân Công Giám Thị - Kiểm Tra Cuối HK1 (2026-2027) - THPT Lê Duẩn</title>
+    <title>Phân Công Giám Thị PRO - Kiểm Tra Cuối HK1 (2026-2027) - THPT Lê Duẩn</title>
     <!-- Thư viện SheetJS (tùy chọn nếu có mạng, hệ thống tự động dùng bộ đọc/ghi CSV UTF-8 BOM & XML Excel nội bộ nếu offline) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
     <style>
@@ -825,8 +825,12 @@
                 <div><strong>Buổi kiểm tra:</strong> <span id="swap-session-label"></span></div>
                 <div style="margin-top: 3px;"><strong>Vị trí hiện tại:</strong> <span id="swap-target-label" style="color: var(--primary-800); font-weight: 700;"></span></div>
             </div>
+            <div class="form-group" id="swap-slot-wrap" style="display:none;">
+                <label class="form-label" for="swap-slot">Vị trí giám thị trong phòng:</label>
+                <select id="swap-slot" class="form-control"></select>
+            </div>
             <div class="form-group">
-                <label class="form-label" for="swap-select">Chọn giám thị thay thế (Hệ thống tự động hoán đổi chéo):</label>
+                <label class="form-label" for="swap-select">Chọn giám thị thay thế (hệ thống tự động hoán đổi chéo):</label>
                 <select id="swap-select" class="form-control"></select>
                 <p id="swap-warning" style="display: none; color: var(--rose-600); font-size: 12px; font-weight: 600; margin-top: 6px;">
                     ⚠️ Cảnh báo: Giám thị này đã từng coi phòng này ở một buổi kiểm tra khác!
@@ -852,7 +856,7 @@
                     </div>
                     <div>
                         <div class="brand-subtitle-top">Sở Giáo Dục và Đào Tạo Tây Ninh </div>
-                        <h1 class="brand-title">PHÂN CÔNG GIÁM THỊ GÁC KIỂM TRA</h1>
+                        <h1 class="brand-title">PHÂN CÔNG GIÁM THỊ GÁC KIỂM TRA • PRO</h1>
                         <div class="brand-event">KIỂM TRA CUỐI HỌC KỲ 1, NĂM HỌC 2026-2027 — TRƯỜNG THPT LÊ DUẨN</div>
                     </div>
                 </div>
@@ -876,15 +880,15 @@
             <nav class="nav-tabs" id="main-nav-tabs">
                 <button type="button" class="tab-btn active" data-target="panel-teachers">
                     <span class="tab-num">1</span>
-                    <span>Danh Sách 31 Giáo Viên & Phân Loại (<span id="nav-count-teachers">31</span>)</span>
+                    <span>Danh Sách Giáo Viên & Phân Loại (<span id="nav-count-teachers">31</span>)</span>
                 </button>
                 <button type="button" class="tab-btn" data-target="panel-schedule">
                     <span class="tab-num">2</span>
-                    <span>Lịch Kiểm Tra & Phân Công 18 Phòng (<span id="nav-count-sessions">4</span> buổi)</span>
+                    <span>Lịch Kiểm Tra & Phân Công Theo Khối (<span id="nav-count-sessions">4</span> buổi)</span>
                 </button>
                 <button type="button" class="tab-btn" data-target="panel-matrix">
                     <span class="tab-num">3</span>
-                    <span>Thống Kê & Kiểm Tra Chéo Trùng Phòng</span>
+                    <span>Ma Trận & Kiểm Tra Trùng Phòng</span>
                 </button>
                 <button type="button" class="tab-btn" data-target="panel-print">
                     <span class="tab-num">4</span>
@@ -918,7 +922,7 @@
                                 Nhấn vào đây để chọn tệp Excel (.xlsx, .xls) hoặc CSV (.csv)
                             </div>
                             <div style="font-size: 12px; color: var(--slate-600);">
-                                Các cột gợi ý: <strong>Họ và tên</strong>, <strong>Tổ chuyên môn</strong>, <strong>Trạng thái</strong> (Tham gia gác / Công tác khác), <strong>Ghi chú</strong>
+                                Các cột gợi ý: <strong>Họ và tên</strong>, <strong>Tổ chuyên môn</strong>, <strong>Trạng thái</strong> (Tham gia gác / Dự phòng / Công tác khác), <strong>Ghi chú</strong>
                             </div>
                             <input type="file" id="file-import-input" accept=".xlsx,.xls,.csv" style="display: none;">
                         </label>
@@ -928,7 +932,7 @@
                                 <span class="pill pill-blue">Tổng: <strong id="stat-total">31</strong> GV</span>
                                 <span class="pill pill-green">Tham gia gác: <strong id="stat-active">23</strong> GV</span>
                                 <span class="pill pill-purple">Dự phòng / khác: <strong id="stat-other">8</strong> GV</span>
-                                <span class="pill pill-amber">Phòng thi: <strong id="stat-rooms">18</strong> phòng</span>
+                                <span class="pill pill-amber">Tổng phòng theo lịch: <strong id="stat-rooms">0</strong> phòng</span>
                             </div>
                             <div style="display: flex; gap: 8px;">
                                 <button type="button" id="btn-reset-demo" class="btn btn-slate btn-sm">Khôi phục mẫu 31 GV</button>
@@ -1020,16 +1024,16 @@
                     <div>
                         <div class="card">
                             <div class="card-header">
-                                <h2 class="card-title">Cấu Hình Số Phòng Thi</h2>
+                                <h2 class="card-title">Tổng Hợp Phòng Kiểm Tra</h2>
                             </div>
                             <div class="form-group">
-                                <label class="form-label" for="config-room-count">Số lượng phòng kiểm tra tại trường</label>
+                                <label class="form-label" for="config-room-count">Tổng số lượt phòng theo các buổi trong lịch</label>
                                 <div style="display: flex; gap: 8px;">
-                                    <input type="number" id="config-room-count" class="form-control" min="1" max="60" value="18" style="font-weight: 700; color: var(--primary-800);">
-                                    <button type="button" id="btn-default-18" class="btn btn-slate btn-sm" style="white-space: nowrap;">Mặc định 18</button>
+                                    <input type="number" id="config-room-count" class="form-control" min="0" max="300" value="0" readonly style="font-weight: 700; color: var(--primary-800);">
+                                    <button type="button" id="btn-default-18" class="btn btn-slate btn-sm" disabled style="white-space: nowrap;">Tự động tính</button>
                                 </div>
                                 <p style="font-size: 11.5px; color: var(--slate-500); margin-top: 6px;">
-                                    Mỗi phòng bố trí <strong>01 giám thị</strong>. Giáo viên tham gia gác dư ra so với <span id="lbl-room-count">18</span> phòng sẽ tự động xếp trực <strong>Hành lang / Dự bị</strong>.
+                                    Phân khu phòng độc lập: <strong>Khối 10 + 11 thi chung: Phòng 1–19, 01 giám thị/phòng</strong>; <strong>Khối 12 thi riêng: Phòng 1–11, 02 giám thị/phòng</strong>. Khối 12 cần được tạo thành buổi kiểm tra ở ngày riêng.
                                 </p>
                             </div>
                         </div>
@@ -1057,9 +1061,16 @@
                                     </div>
                                 </div>
                                 <div class="form-group">
+                                    <label class="form-label" for="session-grade">Khối lớp kiểm tra *</label>
+                                    <select id="session-grade" class="form-control" required>
+                                        <option value="10-11">Khối 10 + 11 — thi chung, Phòng 1–19 (1 giám thị/phòng)</option>
+                                        <option value="12">Khối 12 — thi riêng, Phòng 1–11 (2 giám thị/phòng)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
                                     <label class="form-label" for="session-room-count">Số phòng kiểm tra của buổi này *</label>
-                                    <input type="number" id="session-room-count" class="form-control" min="1" max="60" value="18" required>
-                                    <p class="card-desc">Nhập số phòng thực tế theo ban Tự nhiên / Xã hội; có thể chỉnh riêng từng buổi.</p>
+                                    <input type="number" id="session-room-count" class="form-control" min="1" max="19" value="19" required>
+                                    <p class="card-desc">Khối 10 + 11: tối đa 19 phòng; khối 12: tối đa 11 phòng. Có thể điều chỉnh theo từng buổi.</p>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label" for="session-subject">Môn kiểm tra *</label>
@@ -1091,6 +1102,7 @@
                                             <th>Ngày Thi</th>
                                             <th>Buổi</th>
                                             <th>Giờ Làm Bài</th>
+                                            <th>Khối</th>
                                             <th>Môn Kiểm Tra</th>
                                             <th style="width:100px;">Số phòng</th>
                                             <th style="width: 60px; text-align: center;">Xóa</th>
@@ -1140,7 +1152,7 @@
                 <div class="card no-print" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
                     <div>
                         <h2 class="card-title">Biểu Mẫu Quyết Định Phân Công Coi Thi (Khổ A4 Ngang)</h2>
-                        <p class="card-desc">Đầy đủ Quốc hiệu - Tiêu ngữ, danh sách 18 phòng thi, giám thị hành lang và danh sách điều động công tác khác.</p>
+                        <p class="card-desc">Đầy đủ Quốc hiệu - Tiêu ngữ, danh sách phòng thi theo khối, giám thị hành lang và danh sách điều động công tác khác.</p>
                     </div>
                     <div style="display: flex; gap: 10px;">
                         <button type="button" id="btn-trigger-print" class="btn btn-primary">In Bảng Phân Công Ngay</button>
@@ -1154,7 +1166,7 @@
     </main>
 
     <footer class="no-print" style="background: #ffffff; border-top: 1px solid var(--slate-200); padding: 14px 20px; text-align: center; font-size: 12px; color: var(--slate-500);">
-        Hệ thống Phân công Giám thị Gác kiểm tra • <strong>Trường THPT Lê Duẩn</strong> • Kỳ kiểm tra Cuối Học kỳ 1, Năm học 2026-2027 (Chạy cục bộ Offline)
+        Hệ thống Phân công Giám thị Gác kiểm tra PRO • <strong>Trường THPT Lê Duẩn</strong> • Kỳ kiểm tra Cuối Học kỳ 1, Năm học 2026-2027 (Chạy cục bộ Offline)
     </footer>
 
     <!-- =========================================================================
@@ -1168,7 +1180,7 @@
 
             // Trạng thái ứng dụng
             let state = {
-                roomCount: 18,
+                roomCount: 19,
                 teachers: [], // { id, code, name, dept, status: 'active'|'other', note }
                 sessions: [], // { id, date, shift, time, subject }
                 assignments: {} // { [sessionId]: { rooms: { [roomNum]: teacherId }, corridor: [teacherId] } }
@@ -1226,10 +1238,8 @@
 
             function getDefaultSessions() {
                 return [
-                    { id: 'ses_1', date: '2026-12-21', shift: 'Sáng', time: '07:30 - 09:00', subject: 'Ngữ văn' },
-                    { id: 'ses_2', date: '2026-12-21', shift: 'Chiều', time: '13:30 - 15:00', subject: 'Toán' },
-                    { id: 'ses_3', date: '2026-12-22', shift: 'Sáng', time: '07:30 - 08:30', subject: 'Tiếng Anh' },
-                    { id: 'ses_4', date: '2026-12-22', shift: 'Chiều', time: '13:30 - 14:20', subject: 'Vật lý / Lịch sử' }
+                    { id: 'ses_1', grade: '10-11', roomCount: 19, date: '2026-12-21', shift: 'Sáng', time: 'Theo lịch kiểm tra', subject: 'Ngữ văn, Tiếng Anh, Vật lí, Hóa học' },
+                    { id: 'ses_2', grade: '10-11', roomCount: 19, date: '2026-12-22', shift: 'Sáng', time: 'Theo lịch kiểm tra', subject: 'Toán' }
                 ];
             }
 
@@ -1242,6 +1252,68 @@
 
             function formatRoom(num) {
                 return 'Phòng ' + String(num).padStart(2, '0');
+            }
+
+            // Khóa nội bộ tách biệt để Phòng 1 ở khối 10+11 không trùng Phòng 1 khối 12.
+            function getSessionGrade(session) {
+                const grade = String(session.grade || '12');
+                return (grade === '10' || grade === '11') ? '10-11' : grade;
+            }
+            function getGradeConfig(grade) {
+                const configs = {
+                    '10-11': { prefix: 'K10', start: 1, end: 19, proctors: 1, defaultRooms: 19 },
+                    '12': { prefix: 'K12', start: 1, end: 11, proctors: 2, defaultRooms: 11 }
+                };
+                return configs[String(grade)] || configs['12'];
+            }
+            function getSessionRoomCodes(session) {
+                const cfg = getGradeConfig(getSessionGrade(session));
+                const requested = Math.max(1, Number(session.roomCount || cfg.defaultRooms));
+                const count = Math.min(requested, cfg.end - cfg.start + 1);
+                return Array.from({ length: count }, (_, i) => `${cfg.prefix}.${cfg.start + i}`);
+            }
+            function roomCodeLabel(code, includeGroup = false) {
+                const match = String(code || '').match(/^K(10|12)\.(\d+)$/);
+                if (!match) return String(code || '');
+                const room = `Phòng ${match[2]}`;
+                return includeGroup ? `${room} (${match[1] === '10' ? 'khối 10+11' : 'khối 12'})` : room;
+            }
+            function getSessionGroupLabel(session) {
+                return getSessionGrade(session) === '10-11' ? 'Khối 10 + 11 (chung)' : 'Khối 12 (riêng)';
+            }
+            function getProctorsForRoom(session, assignment, roomCode) {
+                const value = assignment && assignment.rooms ? assignment.rooms[roomCode] : null;
+                const ids = Array.isArray(value) ? value : (value ? [value] : []);
+                return ids.map(id => state.teachers.find(t => t.id === id)).filter(Boolean);
+            }
+            function normalizeAssignments() {
+                state.assignments = state.assignments || {};
+                let needsReassign = false;
+                state.sessions.forEach(s => {
+                    if (!s.grade) s.grade = '12';
+                    if (String(s.grade) === '10' || String(s.grade) === '11') s.grade = '10-11';
+                    const cfg = getGradeConfig(s.grade);
+                    const oldCount = Number(s.roomCount || cfg.defaultRooms);
+                    s.roomCount = Math.max(1, Math.min(cfg.defaultRooms, oldCount));
+                    const ass = state.assignments[s.id];
+                    if (!ass) { needsReassign = true; return; }
+                    ass.rooms = ass.rooms || {};
+                    const migrated = {};
+                    Object.entries(ass.rooms).forEach(([key,value]) => {
+                        let code = key;
+                        if (/^\d+$/.test(key)) { code = `${cfg.prefix}.${cfg.start + Number(key) - 1}`; needsReassign = true; }
+                        if (getSessionGrade(s) === '10-11' && /^K11\.(\d+)$/.test(code)) { code = `K10.${code.match(/^K11\.(\d+)$/)[1]}`; needsReassign = true; }
+                        if (!Array.isArray(value)) needsReassign = true;
+                        const ids = Array.isArray(value) ? value.filter(Boolean) : (value ? [value] : []);
+                        if (ids.length) migrated[code] = ids;
+                    });
+                    ass.rooms = migrated;
+                    ass.corridor = Array.isArray(ass.corridor) ? ass.corridor : [];
+                    getSessionRoomCodes(s).forEach(code => {
+                        if ((ass.rooms[code] || []).length !== cfg.proctors) needsReassign = true;
+                    });
+                });
+                state._needsReassign = needsReassign;
             }
 
             function formatDateVN(isoDate) {
@@ -1331,158 +1403,145 @@
             // =========================================================================
             function runAutoAssignment(silent) {
                 const activeTeachers = state.teachers.filter(t => t.status === 'active');
-                if (activeTeachers.length === 0) {
-                    if (!silent) showToast('Không có giáo viên nào ở trạng thái "Tham gia gác"!', 'error');
+                if (!activeTeachers.length) {
+                    if (!silent) showToast('Không có giáo viên ở trạng thái "Tham gia gác"!', 'error');
                     return;
                 }
-                if (state.sessions.length === 0) {
+                if (!state.sessions.length) {
                     if (!silent) showToast('Vui lòng thêm ít nhất 1 buổi kiểm tra!', 'warning');
                     return;
                 }
 
-                let bestAssignments = null;
-                let minConflicts = Infinity;
+                const bestAssignments = {};
+                const usedRoomsMap = Object.fromEntries(activeTeachers.map(t => [t.id, new Set()]));
+                const dutyCounter = Object.fromEntries(activeTeachers.map(t => [t.id, 0]));
+                let shortage = 0;
 
-                for (let attempt = 0; attempt < 40; attempt++) {
-                    const usedRoomsMap = {};
-                    const roomDutyCounter = {};
-                    activeTeachers.forEach(t => {
-                        usedRoomsMap[t.id] = new Set();
-                        roomDutyCounter[t.id] = 0;
+                state.sessions.forEach(session => {
+                    const roomCodes = getSessionRoomCodes(session);
+                    const proctorsPerRoom = getGradeConfig(getSessionGrade(session)).proctors;
+                    const slots = roomCodes.flatMap(code => Array.from({ length: proctorsPerRoom }, (_, pos) => ({ code, pos })));
+                    const shuffled = shuffle([...activeTeachers]).sort((a, b) => dutyCounter[a.id] - dutyCounter[b.id]);
+                    const chosen = [];
+                    const usedThisSession = new Set();
+
+                    // Ưu tiên phân công giáo viên chưa từng coi đúng mã phòng đó.
+                    slots.forEach(slot => {
+                        let candidate = shuffled.find(t => !usedThisSession.has(t.id) && !usedRoomsMap[t.id].has(slot.code));
+                        if (!candidate) candidate = shuffled.find(t => !usedThisSession.has(t.id));
+                        if (!candidate) {
+                            shortage++;
+                            return;
+                        }
+                        usedThisSession.add(candidate.id);
+                        dutyCounter[candidate.id]++;
+                        usedRoomsMap[candidate.id].add(slot.code);
+                        if (!chosen.some(x => x.code === slot.code)) chosen.push({ code: slot.code, ids: [] });
+                        chosen.find(x => x.code === slot.code).ids[slot.pos] = candidate.id;
                     });
 
-                    const candidateAssignments = {};
-                    let conflictsCount = 0;
+                    const rooms = {};
+                    roomCodes.forEach(code => {
+                        const entry = chosen.find(x => x.code === code);
+                        rooms[code] = entry ? entry.ids.filter(Boolean) : [];
+                    });
+                    bestAssignments[session.id] = {
+                        rooms,
+                        corridor: shuffled.filter(t => !usedThisSession.has(t.id)).map(t => t.id)
+                    };
+                });
 
-                    for (let sIdx = 0; sIdx < state.sessions.length; sIdx++) {
-                        const session = state.sessions[sIdx];
-                        const numRooms = Math.max(1, Math.min(60, Number(session.roomCount || state.roomCount)));
-                        // Xáo trộn ngẫu nhiên và ưu tiên người gác ít buổi hơn lên trước
-                        const pool = shuffle([...activeTeachers]).sort((a, b) => roomDutyCounter[a.id] - roomDutyCounter[b.id]);
-
-                        const assignRoomCount = Math.min(numRooms, pool.length);
-                        const roomTeachers = pool.slice(0, assignRoomCount);
-                        const corridorTeachers = pool.slice(assignRoomCount);
-
-                        const roomsArr = Array.from({ length: assignRoomCount }, (_, i) => i + 1);
-                        const matchedRooms = matchTeachersToRooms(roomTeachers, roomsArr, usedRoomsMap);
-
-                        const sessionRooms = {};
-                        roomTeachers.forEach((t, idx) => {
-                            const rNum = matchedRooms[idx];
-                            if (usedRoomsMap[t.id].has(rNum)) {
-                                conflictsCount++;
-                            }
-                            usedRoomsMap[t.id].add(rNum);
-                            roomDutyCounter[t.id]++;
-                            sessionRooms[rNum] = t.id;
-                        });
-
-                        candidateAssignments[session.id] = {
-                            rooms: sessionRooms,
-                            corridor: corridorTeachers.map(t => t.id)
-                        };
-                    }
-
-                    if (conflictsCount < minConflicts) {
-                        minConflicts = conflictsCount;
-                        bestAssignments = candidateAssignments;
-                    }
-                    if (minConflicts === 0) break;
-                }
-
-                state.assignments = bestAssignments || {};
+                state.assignments = bestAssignments;
                 saveState();
                 renderAll();
 
+                const required = state.sessions.reduce((sum, s) =>
+                    sum + getSessionRoomCodes(s).length * getGradeConfig(getSessionGrade(s)).proctors, 0);
                 if (!silent) {
-                    if (minConflicts === 0) {
-                        showToast(`Phân công hoàn tất! (${activeTeachers.length} GV gác thi/hành lang, 0 trùng phòng)`, 'success');
+                    if (shortage === 0) {
+                        showToast(`Phân công PRO hoàn tất: ${required} vị trí giám thị, đúng định mức từng khối.`, 'success');
                     } else {
-                        showToast(`Đã phân công xong (có ${minConflicts} trường hợp lặp phòng do số buổi thi lớn).`, 'warning');
+                        showToast(`Thiếu ${shortage} vị trí giám thị. Cần rà soát số giáo viên tham gia gác; khối 12 cần 22 GV cho đủ 11 phòng.`, 'warning');
                     }
                 }
             }
 
             function matchTeachersToRooms(teachersList, roomsList, usedRoomsMap) {
-                const n = teachersList.length;
-                const ordered = teachersList.map((t, idx) => ({
-                    t,
-                    idx,
-                    availableCount: roomsList.filter(r => !usedRoomsMap[t.id].has(r)).length
-                })).sort((a, b) => a.availableCount - b.availableCount);
-
-                const result = new Array(n).fill(null);
-                const takenRooms = new Set();
-
-                function backtrack(pos) {
-                    if (pos === n) return true;
-                    const { t, idx } = ordered[pos];
-                    const candidates = shuffle([...roomsList]).sort((a, b) => {
-                        return (usedRoomsMap[t.id].has(a) ? 1 : 0) - (usedRoomsMap[t.id].has(b) ? 1 : 0);
-                    });
-
-                    for (let i = 0; i < candidates.length; i++) {
-                        const r = candidates[i];
-                        if (!takenRooms.has(r) && !usedRoomsMap[t.id].has(r)) {
-                            takenRooms.add(r);
-                            result[idx] = r;
-                            if (backtrack(pos + 1)) return true;
-                            takenRooms.delete(r);
-                            result[idx] = null;
-                        }
-                    }
-                    return false;
-                }
-
-                if (backtrack(0)) return result;
-
-                // Fallback nếu không tìm được ghép cặp hoàn hảo
-                const fallback = new Array(n).fill(null);
-                const used = new Set();
-                ordered.forEach(({ t, idx }) => {
-                    let chosen = roomsList.find(r => !used.has(r) && !usedRoomsMap[t.id].has(r));
-                    if (!chosen) chosen = roomsList.find(r => !used.has(r));
-                    used.add(chosen);
-                    fallback[idx] = chosen;
+                return roomsList.map(room => {
+                    const t = teachersList.find(x => !usedRoomsMap[x.id].has(room));
+                    return t ? t.id : null;
                 });
-                return fallback;
             }
 
             function shuffle(arr) {
                 for (let i = arr.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
-                    const temp = arr[i];
-                    arr[i] = arr[j];
-                    arr[j] = temp;
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
                 }
                 return arr;
             }
 
             function auditConflicts() {
-                const history = {}; // teacherId -> { [roomNum]: [sessionObj] }
+                const history = {};
                 const conflicts = [];
-
-                state.sessions.forEach(s => {
-                    const ass = state.assignments[s.id];
+                state.sessions.forEach(session => {
+                    const ass = state.assignments[session.id];
                     if (!ass || !ass.rooms) return;
-                    Object.keys(ass.rooms).forEach(rKey => {
-                        const tId = ass.rooms[rKey];
-                        if (!tId) return;
-                        if (!history[tId]) history[tId] = {};
-                        if (!history[tId][rKey]) history[tId][rKey] = [];
-                        history[tId][rKey].push(s);
+                    Object.entries(ass.rooms).forEach(([roomCode, value]) => {
+                        const ids = Array.isArray(value) ? value : (value ? [value] : []);
+                        ids.forEach(tId => {
+                            if (!tId) return;
+                            history[tId] ||= {};
+                            history[tId][roomCode] ||= [];
+                            history[tId][roomCode].push(session);
+                        });
                     });
                 });
-
-                Object.keys(history).forEach(tId => {
-                    Object.keys(history[tId]).forEach(rKey => {
-                        if (history[tId][rKey].length > 1) {
-                            conflicts.push({ teacherId: tId, roomNum: Number(rKey), sessions: history[tId][rKey] });
-                        }
+                Object.entries(history).forEach(([teacherId, rooms]) => {
+                    Object.entries(rooms).forEach(([roomCode, sessions]) => {
+                        if (sessions.length > 1) conflicts.push({ teacherId, roomNum: roomCode, roomCode, sessions });
                     });
                 });
+                return { history, conflicts };
+            }
 
+
+            function matchTeachersToRooms(teachersList, roomsList, usedRoomsMap) {
+                return roomsList.map(room => {
+                    const t = teachersList.find(x => !usedRoomsMap[x.id].has(room));
+                    return t ? t.id : null;
+                });
+            }
+
+            function shuffle(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            function auditConflicts() {
+                const history = {};
+                const conflicts = [];
+                state.sessions.forEach(session => {
+                    const ass = state.assignments[session.id];
+                    if (!ass || !ass.rooms) return;
+                    Object.entries(ass.rooms).forEach(([roomCode, value]) => {
+                        const ids = Array.isArray(value) ? value : (value ? [value] : []);
+                        ids.forEach(tId => {
+                            if (!tId) return;
+                            history[tId] ||= {};
+                            history[tId][roomCode] ||= [];
+                            history[tId][roomCode].push(session);
+                        });
+                    });
+                });
+                Object.entries(history).forEach(([teacherId, rooms]) => {
+                    Object.entries(rooms).forEach(([roomCode, sessions]) => {
+                        if (sessions.length > 1) conflicts.push({ teacherId, roomNum: roomCode, roomCode, sessions });
+                    });
+                });
                 return { history, conflicts };
             }
 
@@ -1499,21 +1558,25 @@
             }
 
             function updateCounters() {
-                const total = state.teachers.length;
-                const active = state.teachers.filter(t => t.status === 'active').length;
-                const reserve = state.teachers.filter(t => t.status === 'reserve').length;
-                const other = state.teachers.filter(t => t.status === 'other').length;
-
-                document.getElementById('nav-count-teachers').textContent = total;
-                document.getElementById('nav-count-sessions').textContent = state.sessions.length;
-                document.getElementById('stat-total').textContent = total;
-                document.getElementById('stat-active').textContent = active;
-                document.getElementById('stat-other').textContent = other + reserve;
-                document.getElementById('stat-rooms').textContent = state.roomCount;
-                document.getElementById('config-room-count').value = state.roomCount;
-                document.getElementById('lbl-room-count').textContent = state.roomCount;
-                const sessionRoomInput = document.getElementById('session-room-count');
-                if (sessionRoomInput && !sessionRoomInput.dataset.userEditing) sessionRoomInput.value = state.roomCount;
+                const total=state.teachers.length;
+                const active=state.teachers.filter(t=>t.status==='active').length;
+                const reserve=state.teachers.filter(t=>t.status==='reserve').length;
+                const other=state.teachers.filter(t=>t.status==='other').length;
+                const totalRooms=state.sessions.reduce((sum,s)=>sum+getSessionRoomCodes(s).length,0);
+                document.getElementById('nav-count-teachers').textContent=total;
+                document.getElementById('nav-count-sessions').textContent=state.sessions.length;
+                document.getElementById('stat-total').textContent=total;
+                document.getElementById('stat-active').textContent=active;
+                document.getElementById('stat-other').textContent=reserve+other;
+                document.getElementById('stat-rooms').textContent=totalRooms;
+                document.getElementById('config-room-count').value=totalRooms;
+                const gradeEl=document.getElementById('session-grade');
+                const roomInput=document.getElementById('session-room-count');
+                if(gradeEl&&roomInput){
+                    const cfg=getGradeConfig(gradeEl.value);
+                    roomInput.max=cfg.defaultRooms;
+                    if(!roomInput.dataset.userEditing) roomInput.value=cfg.defaultRooms;
+                }
             }
 
             function renderTeachersTable() {
@@ -1574,399 +1637,228 @@
 
             function renderSessionsTable() {
                 const tbody = document.getElementById('sessions-table-body');
-                if (state.sessions.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px; color: var(--slate-400);">Chưa có buổi kiểm tra nào. Hãy thêm ở cột bên trái.</td></tr>';
+                if (!state.sessions.length) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--slate-400);">Chưa có buổi kiểm tra nào. Hãy thêm ở cột bên trái.</td></tr>';
                     return;
                 }
-
-                tbody.innerHTML = state.sessions.map((s, idx) => `
+                tbody.innerHTML = state.sessions.map((s, idx) => {
+                    const grade = getSessionGrade(s);
+                    const cfg = getGradeConfig(grade);
+                    return `
                     <tr data-sid="${s.id}">
-                        <td style="text-align: center; font-weight: 600; color: var(--slate-500);">${idx + 1}</td>
-                        <td style="font-weight: 600;">${formatDateVN(s.date)}</td>
+                        <td style="text-align:center;font-weight:600;color:var(--slate-500);">${idx+1}</td>
+                        <td style="font-weight:600;">${formatDateVN(s.date)}</td>
                         <td>${escapeHtml(s.shift)}</td>
-                        <td style="color: var(--slate-600);">${escapeHtml(s.time)}</td>
-                        <td style="font-weight: 700; color: var(--primary-800);">${escapeHtml(s.subject)}</td>
-                        <td><input type="number" min="1" max="60" class="form-control js-session-rooms" value="${Number(s.roomCount || state.roomCount)}" style="width:76px;padding:5px;" title="Số phòng riêng của buổi này"></td>
-                        <td style="text-align: center;">
-                            <button type="button" class="btn btn-danger-text btn-sm js-delete-session" title="Xóa buổi thi">✕</button>
+                        <td style="color:var(--slate-600);">${escapeHtml(s.time)}</td>
+                        <td>
+                            <select class="form-control js-session-grade" style="min-width:105px;padding:5px;">
+                                <option value="10-11" ${grade==='10-11'?'selected':''}>Khối 10 + 11 (chung)</option>
+                                <option value="12" ${grade==='12'?'selected':''}>Khối 12 (riêng)</option>
+                            </select>
                         </td>
-                    </tr>
-                `).join('');
+                        <td style="font-weight:700;color:var(--primary-800);">${escapeHtml(s.subject)}</td>
+                        <td><input type="number" min="1" max="${cfg.defaultRooms}" class="form-control js-session-rooms" value="${Math.min(Number(s.roomCount||cfg.defaultRooms),cfg.defaultRooms)}" style="width:76px;padding:5px;" title="Số phòng của buổi này"></td>
+                        <td style="text-align:center;"><button type="button" class="btn btn-danger-text btn-sm js-delete-session" title="Xóa buổi thi">✕</button></td>
+                    </tr>`;
+                }).join('');
             }
 
             function renderAssignmentsArea() {
                 const container = document.getElementById('assignments-container');
                 const statusPill = document.getElementById('conflict-status-pill');
                 const { conflicts } = auditConflicts();
-                const conflictKeys = new Set(conflicts.map(c => `${c.teacherId}_${c.roomNum}`));
-
-                if (conflicts.length === 0) {
-                    statusPill.innerHTML = '<span class="pill pill-green">✓ Kiểm tra hợp lệ: 0 giám thị trùng phòng</span>';
-                } else {
-                    statusPill.innerHTML = `<span class="pill pill-red">⚠️ Phát hiện ${conflicts.length} trường hợp trùng phòng!</span>`;
-                }
-
-                if (state.sessions.length === 0) {
-                    container.innerHTML = '<div class="card" style="text-align:center; color: var(--slate-500);">Chưa có buổi kiểm tra nào để phân công.</div>';
+                if (!conflicts.length) statusPill.innerHTML = '<span class="pill pill-green">✓ Không phát hiện giám thị trùng cùng mã phòng</span>';
+                else statusPill.innerHTML = `<span class="pill pill-red">⚠️ ${conflicts.length} lượt trùng mã phòng</span>`;
+                if (!state.sessions.length) {
+                    container.innerHTML = '<div class="card" style="text-align:center;color:var(--slate-500);">Chưa có buổi kiểm tra nào để phân công.</div>';
                     return;
                 }
-
                 const otherTeachers = state.teachers.filter(t => t.status === 'other');
                 const reserveTeachers = state.teachers.filter(t => t.status === 'reserve');
-
                 container.innerHTML = state.sessions.map((s, sIdx) => {
-                    const ass = state.assignments[s.id] || { rooms: {}, corridor: [] };
-                    let roomsCards = '';
-
-                    const sessionRoomCount = Math.max(1, Number(s.roomCount || state.roomCount));
-                    for (let r = 1; r <= sessionRoomCount; r++) {
-                        const tId = ass.rooms[r];
-                        const teacher = state.teachers.find(t => t.id === tId);
-                        const isConflict = tId && conflictKeys.has(`${tId}_${r}`);
-
-                        roomsCards += `
-                            <div class="room-box ${isConflict ? 'conflict' : ''} js-open-swap" data-sid="${s.id}" data-type="room" data-key="${r}">
-                                <div class="room-box-top">
-                                    <span class="room-label">${formatRoom(r)}</span>
-                                    <span style="font-size: 11px; font-weight: 700; color: ${isConflict ? 'var(--rose-700)' : 'var(--slate-500)'};">
-                                        ${teacher ? escapeHtml(teacher.code) : 'Trống'}
-                                    </span>
-                                </div>
-                                <div class="proctor-name-line">
-                                    ${teacher ? escapeHtml(teacher.name) : '<span style="color:var(--rose-600); font-weight:500;">Chưa có giám thị</span>'}
-                                </div>
-                                <div class="proctor-sub-line">
-                                    ${isConflict ? '⚠️ Trùng phòng buổi khác' : (teacher && teacher.dept ? escapeHtml(teacher.dept) : 'Click để đổi giám thị')}
-                                </div>
-                            </div>
-                        `;
-                    }
-
-                    const corridorList = (ass.corridor || []).map(id => state.teachers.find(t => t.id === id)).filter(Boolean);
-
-                    return `
-                        <div class="session-block">
-                            <div class="session-block-header">
-                                <div>
-                                    <span class="pill pill-blue" style="margin-right: 6px;">Buổi ${sIdx + 1}</span>
-                                    <strong style="font-size: 15px; color: var(--primary-900);">Môn: ${escapeHtml(s.subject)}</strong>
-                                    <span style="font-size: 13px; color: var(--slate-600); margin-left: 8px;">
-                                        (${formatDateVN(s.date)} • ${escapeHtml(s.shift)} • ${escapeHtml(s.time)})
-                                    </span>
-                                </div>
-                                <span style="font-size: 12px; color: var(--slate-500);">${sessionRoomCount} phòng thi • ${corridorList.length} hành lang • ${otherTeachers.length} công tác khác</span>
-                            </div>
-
-                            <div class="rooms-grid">${roomsCards}</div>
-
-                            <!-- Giám thị hành lang (dư ra so với 18 phòng) -->
-                            <div class="extra-duty-panel panel-corridor">
-                                <div style="font-size: 12.5px; font-weight: 800; color: var(--amber-800); text-transform: uppercase;">
-                                    Giám Thị Hành Lang / Dự Bị (${corridorList.length} giáo viên dư so với ${sessionRoomCount} phòng)
-                                </div>
-                                ${corridorList.length > 0 ? `
-                                    <div class="extra-grid">
-                                        ${corridorList.map((t, cIdx) => `
-                                            <div class="extra-chip clickable js-open-swap" data-sid="${s.id}" data-type="corridor" data-key="${t.id}">
-                                                <div><strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}</div>
-                                                <div style="font-size: 11px; color: var(--amber-800);">Hành lang khu vực ${cIdx + 1} (Click để đổi)</div>
-                                            </div>
-                                        `).join('')}
-                                    </div>
-                                ` : `<div style="font-size: 12px; color: var(--slate-600); margin-top: 4px;">Không có giám thị dư ngoài hành lang.</div>`}
-                            </div>
-
-                            <!-- Giám thị dự phòng: không đưa vào phân công phòng/hành lang -->
-                            ${reserveTeachers.length > 0 ? `
-                                <div class="extra-duty-panel" style="background:var(--emerald-50);border-color:var(--emerald-100);">
-                                    <div style="font-size:12.5px;font-weight:800;color:var(--emerald-700);text-transform:uppercase;">Giám thị dự phòng — Không phân công (${reserveTeachers.length} giáo viên)</div>
-                                    <div class="extra-grid">${reserveTeachers.map(t => `<div class="extra-chip"><strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}<div style="font-size:11px;color:var(--emerald-700);">Chỉ điều động khi cần thay thế</div></div>`).join('')}</div>
-                                </div>` : ''}
-
-                            <!-- Giáo viên không gác - điều động công tác khác -->
-                            ${otherTeachers.length > 0 ? `
-                                <div class="extra-duty-panel panel-other">
-                                    <div style="font-size: 12.5px; font-weight: 800; color: var(--purple-800); text-transform: uppercase;">
-                                        Giáo Viên Không Gác — Điều Động Công Tác Khác (${otherTeachers.length} giáo viên)
-                                    </div>
-                                    <div class="extra-grid">
-                                        ${otherTeachers.map(t => `
-                                            <div class="extra-chip">
-                                                <div><strong style="color: var(--purple-800);">${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}</div>
-                                                <div style="font-size: 11px; color: var(--purple-600); font-weight: 600;">${escapeHtml(t.note || t.dept || 'Công tác khác')}</div>
-                                            </div>
-                                        `).join('')}
-                                    </div>
-                                </div>
-                            ` : ''}
-                        </div>
-                    `;
+                    const ass = state.assignments[s.id] || { rooms:{}, corridor:[] };
+                    const roomCodes = getSessionRoomCodes(s);
+                    const required = getGradeConfig(getSessionGrade(s)).proctors;
+                    const roomsCards = roomCodes.map(code => {
+                        const assigned = getProctorsForRoom(s, ass, code);
+                        const conflict = assigned.some(t => conflicts.some(c => c.teacherId===t.id && c.roomCode===code));
+                        return `<div class="room-box ${conflict?'conflict':''} js-open-swap" data-sid="${s.id}" data-type="room" data-key="${code}">
+                            <div class="room-box-top"><span class="room-label">${roomCodeLabel(code)}</span><span style="font-size:11px;font-weight:700;color:${conflict?'var(--rose-700)':'var(--slate-500)'};">${assigned.length}/${required} GT</span></div>
+                            ${Array.from({length:required},(_,i)=> {
+                                const t=assigned[i];
+                                return `<div class="proctor-name-line" style="margin-top:4px;">${t?`<strong>GT${i+1}:</strong> ${escapeHtml(t.code)} - ${escapeHtml(t.name)}`:`<span style="color:var(--rose-600);font-weight:500;">GT${i+1}: Chưa phân công</span>`}</div>`;
+                            }).join('')}
+                            <div class="proctor-sub-line">${conflict?'⚠️ Trùng mã phòng ở buổi khác':'Nhấn để điều chỉnh giám thị'}</div>
+                        </div>`;
+                    }).join('');
+                    const corridorList=(ass.corridor||[]).map(id=>state.teachers.find(t=>t.id===id)).filter(Boolean);
+                    return `<div class="session-block">
+                        <div class="session-block-header"><div><span class="pill pill-blue" style="margin-right:6px;">Buổi ${sIdx+1} • ${getSessionGroupLabel(s)}</span><strong style="font-size:15px;color:var(--primary-900);">Môn: ${escapeHtml(s.subject)}</strong><span style="font-size:13px;color:var(--slate-600);margin-left:8px;">(${formatDateVN(s.date)} • ${escapeHtml(s.shift)} • ${escapeHtml(s.time)})</span></div>
+                        <span style="font-size:12px;color:var(--slate-500);">${roomCodes.length} phòng • ${required} GT/phòng • ${corridorList.length} hành lang</span></div>
+                        <div class="rooms-grid">${roomsCards}</div>
+                        <div class="extra-duty-panel panel-corridor"><div style="font-size:12.5px;font-weight:800;color:var(--amber-800);text-transform:uppercase;">Giám thị hành lang / Dự bị (${corridorList.length} GV)</div>
+                        ${corridorList.length?`<div class="extra-grid">${corridorList.map((t,i)=>`<div class="extra-chip clickable js-open-swap" data-sid="${s.id}" data-type="corridor" data-key="${t.id}"><strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}<div style="font-size:11px;color:var(--amber-800);">Hành lang ${i+1} • Nhấn để đổi</div></div>`).join('')}</div>`:'<div style="font-size:12px;color:var(--slate-600);margin-top:4px;">Không có giám thị dư ngoài hành lang.</div>'}</div>
+                        ${reserveTeachers.length?`<div class="extra-duty-panel" style="background:var(--emerald-50);border-color:var(--emerald-100);"><strong style="color:var(--emerald-700);">Giám thị dự phòng — không tự động phân công (${reserveTeachers.length} GV)</strong><div class="extra-grid">${reserveTeachers.map(t=>`<div class="extra-chip"><strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}</div>`).join('')}</div></div>`:''}
+                        ${otherTeachers.length?`<div class="extra-duty-panel panel-other"><strong>Không gác — Công tác khác (${otherTeachers.length} GV)</strong><div class="extra-grid">${otherTeachers.map(t=>`<div class="extra-chip">${escapeHtml(t.code)} - ${escapeHtml(t.name)}${t.note?' ('+escapeHtml(t.note)+')':''}</div>`).join('')}</div></div>`:''}
+                    </div>`;
                 }).join('');
             }
 
             function renderMatrixTable() {
-                const table = document.getElementById('matrix-table');
-                const pill = document.getElementById('matrix-audit-pill');
-                const { conflicts } = auditConflicts();
-
-                if (conflicts.length === 0) {
-                    pill.innerHTML = '<span class="pill pill-green">✓ Xác minh: 100% giám thị không trùng phòng</span>';
-                } else {
-                    pill.innerHTML = `<span class="pill pill-red">⚠️ Có ${conflicts.length} phòng bị trùng lặp</span>`;
-                }
-
-                let thead = `
-                    <thead>
-                        <tr>
-                            <th style="width: 45px; text-align: center;">STT</th>
-                            <th style="width: 75px;">Mã GT</th>
-                            <th>Họ và Tên Giáo Viên</th>
-                            ${state.sessions.map((s, i) => `<th>B${i + 1}: ${escapeHtml(s.subject)}<br><span style="font-weight:400; font-size:10.5px;">${formatDateVN(s.date)}</span></th>`).join('')}
-                            <th style="text-align: center;">Số buổi phòng</th>
-                            <th style="text-align: center;">Hành lang</th>
-                        </tr>
-                    </thead>
-                `;
-
-                let tbody = state.teachers.map((t, idx) => {
-                    const isOther = t.status === 'other';
-                    const isReserve = t.status === 'reserve';
-                    let roomCnt = 0;
-                    let corridorCnt = 0;
-                    const seenRooms = new Set();
-
-                    const cols = state.sessions.map(s => {
-                        if (isOther) {
-                            return `<td style="color: var(--purple-800); font-size: 12px;">${escapeHtml(t.note || 'Công tác khác')}</td>`;
-                        }
-                        if (isReserve) return '<td style="color:var(--emerald-700);font-size:12px;font-weight:700;">Dự phòng</td>';
-                        const ass = state.assignments[s.id];
-                        if (!ass) return '<td>—</td>';
-                        const rEntry = Object.entries(ass.rooms || {}).find(([r, pid]) => pid === t.id);
-                        if (rEntry) {
-                            const rNum = Number(rEntry[0]);
-                            roomCnt++;
-                            const dup = seenRooms.has(rNum);
-                            seenRooms.add(rNum);
-                            return `<td style="font-weight: 700; color: ${dup ? 'var(--rose-700)' : 'var(--primary-800)'}; background: ${dup ? 'var(--rose-50)' : 'transparent'};">${formatRoom(rNum)} ${dup ? '⚠️' : ''}</td>`;
-                        }
-                        if ((ass.corridor || []).includes(t.id)) {
-                            corridorCnt++;
-                            return `<td style="color: var(--amber-800); background: var(--amber-50); font-weight: 600; font-size: 12px;">Hành lang</td>`;
-                        }
+                const table=document.getElementById('matrix-table');
+                const pill=document.getElementById('matrix-audit-pill');
+                const {conflicts}=auditConflicts();
+                pill.innerHTML=conflicts.length?`<span class="pill pill-red">⚠️ ${conflicts.length} lượt trùng cùng mã phòng</span>`:'<span class="pill pill-green">✓ Không trùng giám thị cùng mã phòng</span>';
+                const thead=`<thead><tr><th>STT</th><th>Mã GT</th><th>Họ và tên</th>${state.sessions.map((s,i)=>`<th>B${i+1}: ${getSessionGroupLabel(s)} • ${escapeHtml(s.subject)}<br><span style="font-weight:400;font-size:10px;">${formatDateVN(s.date)}</span></th>`).join('')}<th>Số lượt phòng</th><th>Hành lang</th></tr></thead>`;
+                const tbody=state.teachers.map((t,idx)=>{
+                    let roomCnt=0,corridorCnt=0;
+                    const cols=state.sessions.map(s=>{
+                        if(t.status==='other') return `<td style="color:var(--purple-800);font-size:12px;">${escapeHtml(t.note||'Công tác khác')}</td>`;
+                        if(t.status==='reserve') return '<td style="color:var(--emerald-700);font-size:12px;font-weight:700;">Dự phòng</td>';
+                        const ass=state.assignments[s.id]; if(!ass) return '<td>—</td>';
+                        const found=Object.entries(ass.rooms||{}).find(([code,value])=>(Array.isArray(value)?value:[value]).includes(t.id));
+                        if(found){roomCnt++;return `<td style="font-weight:700;color:var(--primary-800);">${roomCodeLabel(found[0], true)}</td>`;}
+                        if((ass.corridor||[]).includes(t.id)){corridorCnt++;return '<td style="color:var(--amber-800);background:var(--amber-50);font-weight:600;">Hành lang</td>';}
                         return '<td>—</td>';
                     }).join('');
-
-                    return `
-                        <tr class="${isOther ? 'row-other' : ''}">
-                            <td style="text-align: center; color: var(--slate-500);">${idx + 1}</td>
-                            <td style="font-weight: 700; color: ${isOther ? 'var(--purple-800)' : (isReserve ? 'var(--emerald-700)' : 'var(--primary-800)')};">${escapeHtml(t.code)}</td>
-                            <td style="font-weight: 600;">${escapeHtml(t.name)}</td>
-                            ${cols}
-                            <td style="text-align: center; font-weight: 700;">${(isOther || isReserve) ? '—' : roomCnt}</td>
-                            <td style="text-align: center; font-weight: 700; color: var(--amber-800);">${(isOther || isReserve) ? '—' : corridorCnt}</td>
-                        </tr>
-                    `;
+                    return `<tr class="${t.status==='other'?'row-other':''}"><td>${idx+1}</td><td style="font-weight:700;">${escapeHtml(t.code)}</td><td style="font-weight:600;">${escapeHtml(t.name)}</td>${cols}<td style="text-align:center;font-weight:700;">${t.status==='active'?roomCnt:'—'}</td><td style="text-align:center;font-weight:700;">${t.status==='active'?corridorCnt:'—'}</td></tr>`;
                 }).join('');
-
-                table.innerHTML = thead + `<tbody>${tbody}</tbody>`;
+                table.innerHTML=thead+`<tbody>${tbody}</tbody>`;
             }
 
             function renderPrintPreview() {
-                const container = document.getElementById('print-document-container');
-                const otherTeachers = state.teachers.filter(t => t.status === 'other');
-                const activeCount = state.teachers.filter(t => t.status === 'active').length;
-
-                let headerCols = state.sessions.map((s, idx) => `
-                    <th>
-                        Buổi ${idx + 1}: ${escapeHtml(s.subject)}<br>
-                        <span style="font-weight: normal; font-size: 9.5pt;">${formatDateVN(s.date)} (${escapeHtml(s.shift)})<br>${escapeHtml(s.time)}</span>
-                    </th>
-                `).join('');
-
-                let bodyRows = '';
-                const maxRooms = Math.max(1, ...state.sessions.map(s => Number(s.roomCount || state.roomCount)));
-                for (let r = 1; r <= maxRooms; r++) {
-                    const cells = state.sessions.map(s => {
-                        if (r > Number(s.roomCount || state.roomCount)) return '<td>—</td>';
-                        const ass = state.assignments[s.id] || { rooms: {} };
-                        const t = state.teachers.find(item => item.id === ass.rooms[r]);
-                        return `<td>${t ? `<strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}` : ''}</td>`;
+                const container=document.getElementById('print-document-container');
+                const otherTeachers=state.teachers.filter(t=>t.status==='other');
+                const reserveTeachers=state.teachers.filter(t=>t.status==='reserve');
+                const activeCount=state.teachers.filter(t=>t.status==='active').length;
+                const headerCols=state.sessions.map((s,i)=>`<th>Buổi ${i+1} • ${getSessionGroupLabel(s)}<br>${escapeHtml(s.subject)}<br><span style="font-weight:normal;font-size:9pt;">${formatDateVN(s.date)} (${escapeHtml(s.shift)})<br>${escapeHtml(s.time)}</span></th>`).join('');
+                const allCodes=[...new Set(state.sessions.flatMap(s=>getSessionRoomCodes(s)))].sort((a,b)=>{
+                    const pa=a.match(/^K(\d+)\.(\d+)$/),pb=b.match(/^K(\d+)\.(\d+)$/);
+                    return Number(pa[1])-Number(pb[1])||Number(pa[2])-Number(pb[2]);
+                });
+                const bodyRows=allCodes.map((code,idx)=>{
+                    const cells=state.sessions.map(s=>{
+                        if(!getSessionRoomCodes(s).includes(code)) return '<td>—</td>';
+                        const ass=state.assignments[s.id]||{rooms:{}};
+                        const teachers=getProctorsForRoom(s,ass,code);
+                        return `<td>${teachers.map((t,i)=>`<div><strong>GT${i+1}:</strong> ${escapeHtml(t.code)} - ${escapeHtml(t.name)}</div>`).join('') || '<span style="color:#b91c1c;">Chưa phân công</span>'}</td>`;
                     }).join('');
-
-                    bodyRows += `
-                        <tr>
-                            <td style="text-align: center;">${r}</td>
-                            <td style="text-align: center; font-weight: bold;">${formatRoom(r)}</td>
-                            ${cells}
-                        </tr>
-                    `;
-                }
-
-                const corridorCells = state.sessions.map(s => {
-                    const ass = state.assignments[s.id] || { corridor: [] };
-                    const list = (ass.corridor || []).map(id => state.teachers.find(t => t.id === id)).filter(Boolean);
-                    return `<td style="vertical-align: top;">${list.map((t, i) => `<div>${i + 1}. <strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}</div>`).join('')}</td>`;
+                    return `<tr><td style="text-align:center;">${idx+1}</td><td style="text-align:center;font-weight:bold;">${roomCodeLabel(code, true)}</td>${cells}</tr>`;
                 }).join('');
-
-                let reservePrintRow = '';
-                const reserveTeachers = state.teachers.filter(t => t.status === 'reserve');
-                if (reserveTeachers.length > 0) {
-                    reservePrintRow = `<tr><td colspan="2" style="text-align:center;font-weight:bold;">Giám thị dự phòng<br>(${reserveTeachers.length} GV)</td><td colspan="${state.sessions.length}">${reserveTeachers.map((t,i) => `${i+1}. <strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}`).join('<br>')}</td></tr>`;
-                }
-                let otherPrintRow = '';
-                if (otherTeachers.length > 0) {
-                    otherPrintRow = `
-                        <tr>
-                            <td colspan="2" style="text-align: center; font-weight: bold;">Không gác - Công tác khác<br>(${otherTeachers.length} giáo viên)</td>
-                            <td colspan="${state.sessions.length}" style="vertical-align: top;">
-                                ${otherTeachers.map((t, i) => `<span style="display: inline-block; width: 48%; margin-bottom: 2px;">${i + 1}. <strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}${t.note ? ` <em>(${escapeHtml(t.note)})</em>` : ''}</span>`).join('')}
-                            </td>
-                        </tr>
-                    `;
-                }
-
-                container.innerHTML = `
-                    <div style="display: flex; justify-content: space-between; text-align: center; margin-bottom: 12px;">
-                        <div style="width: 45%;">
-                            <div style="font-weight: bold; font-size: 11pt;">SỞ GIÁO DỤC VÀ ĐÀO TẠO</div>
-                            <div style="font-weight: bold; font-size: 12pt; text-decoration: underline;">TRƯỜNG THPT LÊ DUẨN</div>
-                        </div>
-                        <div style="width: 50%;">
-                            <div style="font-weight: bold; font-size: 11pt;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
-                            <div style="font-weight: bold; font-size: 11.5pt; text-decoration: underline;">Độc lập - Tự do - Hạnh phúc</div>
-                        </div>
-                    </div>
-
-                    <div style="text-align: center; margin: 12px 0;">
-                        <div style="font-size: 14pt; font-weight: bold;">BẢNG PHÂN CÔNG GIÁM THỊ GÁC KIỂM TRA</div>
-                        <div style="font-size: 12pt; font-weight: bold; margin-top: 2px;">KIỂM TRA CUỐI HỌC KỲ 1, NĂM HỌC 2026-2027</div>
-                        <div style="font-size: 10pt; font-style: italic; margin-top: 3px;">
-                            (Tổng số: ${state.teachers.length} GV — Tham gia gác: ${activeCount} GV — Công tác khác: ${otherTeachers.length} GV — Số phòng: ${state.roomCount} phòng)
-                        </div>
-                    </div>
-
-                    <table class="print-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 40px;">STT</th>
-                                <th style="width: 95px;">Phòng thi</th>
-                                ${headerCols}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${bodyRows}
-                            <tr>
-                                <td colspan="2" style="text-align: center; font-weight: bold;">Giám thị hành lang / Dự bị</td>
-                                ${corridorCells}
-                            </tr>
-                            ${reservePrintRow}
-                            ${otherPrintRow}
-                        </tbody>
-                    </table>
-
-                    <div style="display: flex; justify-content: space-between; text-align: center; margin-top: 20px;">
-                        <div style="width: 45%;">
-                            <div style="font-weight: bold;">NGƯỜI LẬP BẢNG</div>
-                            <div style="font-style: italic; font-size: 10.5pt;">(Ký và ghi rõ họ tên)</div>
-                        </div>
-                        <div style="width: 45%;">
-                            <div style="font-style: italic; font-size: 10.5pt;">.........., ngày ..... tháng ..... năm 2026</div>
-                            <div style="font-weight: bold; margin-top: 2px;">HIỆU TRƯỞNG / CHỦ TỊCH HỘI ĐỒNG</div>
-                            <div style="font-style: italic; font-size: 10.5pt;">(Ký tên và đóng dấu)</div>
-                        </div>
-                    </div>
-                `;
+                const corridorCells=state.sessions.map(s=>{
+                    const ass=state.assignments[s.id]||{corridor:[]};
+                    const list=(ass.corridor||[]).map(id=>state.teachers.find(t=>t.id===id)).filter(Boolean);
+                    return `<td>${list.map((t,i)=>`<div>${i+1}. <strong>${escapeHtml(t.code)}</strong> - ${escapeHtml(t.name)}</div>`).join('')}</td>`;
+                }).join('');
+                const reserveRow=reserveTeachers.length?`<tr><td colspan="2" style="text-align:center;font-weight:bold;">Giám thị dự phòng (${reserveTeachers.length})</td><td colspan="${state.sessions.length}">${reserveTeachers.map((t,i)=>`${i+1}. ${escapeHtml(t.code)} - ${escapeHtml(t.name)}`).join('<br>')}</td></tr>`:'';
+                const otherRow=otherTeachers.length?`<tr><td colspan="2" style="text-align:center;font-weight:bold;">Không gác — Công tác khác (${otherTeachers.length})</td><td colspan="${state.sessions.length}">${otherTeachers.map((t,i)=>`${i+1}. ${escapeHtml(t.code)} - ${escapeHtml(t.name)}${t.note?' ('+escapeHtml(t.note)+')':''}`).join('<br>')}</td></tr>`:'';
+                container.innerHTML=`<div style="display:flex;justify-content:space-between;text-align:center;margin-bottom:12px;"><div style="width:45%;"><strong>SỞ GIÁO DỤC VÀ ĐÀO TẠO</strong><br><strong><u>TRƯỜNG THPT LÊ DUẨN</u></strong></div><div style="width:50%;"><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br><strong><u>Độc lập - Tự do - Hạnh phúc</u></strong></div></div>
+                <div style="text-align:center;margin:12px 0;"><div style="font-size:14pt;font-weight:bold;">BẢNG PHÂN CÔNG GIÁM THỊ GÁC KIỂM TRA</div><div style="font-weight:bold;">KIỂM TRA CUỐI HỌC KỲ 1, NĂM HỌC 2026-2027</div><div style="font-size:10pt;font-style:italic;">Tổng ${state.teachers.length} GV • Tham gia gác ${activeCount} GV • Khối 10+11: Phòng 1–19 (1 GT/phòng); Khối 12: Phòng 1–11 (2 GT/phòng)</div></div>
+                <table class="print-table"><thead><tr><th>STT</th><th>Mã phòng</th>${headerCols}</tr></thead><tbody>${bodyRows}<tr><td colspan="2" style="font-weight:bold;text-align:center;">Giám thị hành lang / Dự bị</td>${corridorCells}</tr>${reserveRow}${otherRow}</tbody></table>
+                <div style="display:flex;justify-content:space-between;text-align:center;margin-top:20px;"><div style="width:45%;"><strong>NGƯỜI LẬP BẢNG</strong><br><em>(Ký và ghi rõ họ tên)</em></div><div style="width:45%;"><em>.........., ngày ..... tháng ..... năm 2026</em><br><strong>HIỆU TRƯỞNG / CHỦ TỊCH HỘI ĐỒNG</strong><br><em>(Ký tên và đóng dấu)</em></div></div>`;
             }
 
             // =========================================================================
             // 5. MODAL HOÁN ĐỔI GIÁM THỊ THỦ CÔNG
             // =========================================================================
             function openSwapModal(sessionId, type, key) {
-                const session = state.sessions.find(s => s.id === sessionId);
-                if (!session) return;
-
-                swapContext = { sessionId, type, key };
-                const ass = state.assignments[sessionId] || { rooms: {}, corridor: [] };
-
-                document.getElementById('swap-session-label').textContent = `${session.subject} (${formatDateVN(session.date)} - ${session.shift})`;
-                let currentTid = '';
-
-                if (type === 'room') {
-                    document.getElementById('swap-target-label').textContent = formatRoom(key);
-                    currentTid = ass.rooms[key] || '';
+                const session=state.sessions.find(s=>s.id===sessionId); if(!session)return;
+                swapContext={sessionId,type,key};
+                const ass=state.assignments[sessionId]||{rooms:{},corridor:[]};
+                document.getElementById('swap-session-label').textContent=`${getSessionGroupLabel(session)} • ${session.subject} (${formatDateVN(session.date)} - ${session.shift})`;
+                const slotWrap=document.getElementById('swap-slot-wrap');
+                const slotSelect=document.getElementById('swap-slot');
+                let currentIds=[];
+                if(type==='room'){
+                    document.getElementById('swap-target-label').textContent=roomCodeLabel(key, true);
+                    const val=ass.rooms[key]; const existing=Array.isArray(val)?val:(val?[val]:[]); currentIds=Array.from({length:getGradeConfig(getSessionGrade(session)).proctors},(_,i)=>existing[i]||'');
+                    slotWrap.style.display=currentIds.length>1?'block':'none';
+                    slotSelect.innerHTML=currentIds.map((id,i)=>{const t=state.teachers.find(x=>x.id===id);return `<option value="${i}">Giám thị ${i+1}: ${t?escapeHtml(t.name):'Chưa phân công'}</option>`;}).join('');
                 } else {
-                    document.getElementById('swap-target-label').textContent = 'Giám thị hành lang / Dự bị';
-                    currentTid = key;
+                    document.getElementById('swap-target-label').textContent='Giám thị hành lang / Dự bị';
+                    currentIds=[key]; slotWrap.style.display='none';
                 }
-
-                const { history } = auditConflicts();
-                const select = document.getElementById('swap-select');
-                const activeTeachers = state.teachers.filter(t => t.status !== 'other' || t.id === currentTid);
-
-                select.innerHTML = activeTeachers.map(t => {
-                    let role = 'Chưa phân công';
-                    const rFound = Object.entries(ass.rooms).find(([r, pid]) => pid === t.id);
-                    if (rFound) role = `Đang ở ${formatRoom(rFound[0])}`;
-                    else if ((ass.corridor || []).includes(t.id)) role = 'Đang ở Hành lang';
-
-                    const isDup = type === 'room' && history[t.id] && history[t.id][key] && history[t.id][key].some(os => os.id !== sessionId);
-                    return `<option value="${t.id}" ${t.id === currentTid ? 'selected' : ''} data-dup="${isDup ? '1' : '0'}">${t.code} - ${t.name} (${role})${isDup ? ' ⚠️ [Đã coi phòng này]' : ''}</option>`;
+                const currentTid=currentIds[Number(slotSelect.value)||0]||'';
+                const {history}=auditConflicts();
+                const select=document.getElementById('swap-select');
+                const activeTeachers=state.teachers.filter(t=>t.status==='active'||t.id===currentTid);
+                select.innerHTML='<option value="">— Chọn giám thị —</option>'+activeTeachers.map(t=>{
+                    let role='Chưa phân công';
+                    const found=Object.entries(ass.rooms||{}).find(([code,value])=>(Array.isArray(value)?value:[value]).includes(t.id));
+                    if(found) role=`Đang ở ${found[0]}`;
+                    else if((ass.corridor||[]).includes(t.id)) role='Đang ở Hành lang';
+                    const isDup=type==='room'&&history[t.id]&&history[t.id][key]&&history[t.id][key].some(os=>os.id!==sessionId);
+                    return `<option value="${t.id}" ${t.id===currentTid?'selected':''} data-dup="${isDup?'1':'0'}">${t.code} - ${escapeHtml(t.name)} (${role})${isDup?' ⚠️ [Đã coi mã phòng này]':''}</option>`;
                 }).join('');
-
-                const updateWarn = () => {
-                    const opt = select.options[select.selectedIndex];
-                    document.getElementById('swap-warning').style.display = (opt && opt.dataset.dup === '1') ? 'block' : 'none';
-                };
-                select.onchange = updateWarn;
+                const updateWarn=()=>{const opt=select.options[select.selectedIndex];document.getElementById('swap-warning').style.display=(opt&&opt.dataset.dup==='1')?'block':'none';};
+                select.onchange=updateWarn;
+                slotSelect.onchange=()=>{const idx=Number(slotSelect.value)||0;const id=currentIds[idx]||'';const opt=[...select.options].find(o=>o.value===id);if(opt)select.value=id;updateWarn();};
                 updateWarn();
-
                 document.getElementById('swap-modal').classList.add('open');
             }
 
             function saveSwapModal() {
-                if (!swapContext) return;
-                const { sessionId, type, key } = swapContext;
-                const newTid = document.getElementById('swap-select').value;
-                const ass = state.assignments[sessionId];
-                if (!ass) return;
-
-                if (type === 'room') {
-                    const rNum = Number(key);
-                    const oldTid = ass.rooms[rNum];
-                    if (oldTid !== newTid) {
-                        const otherRoom = Object.entries(ass.rooms).find(([r, pid]) => pid === newTid);
-                        const corridorIdx = ass.corridor.indexOf(newTid);
-                        ass.rooms[rNum] = newTid;
-
-                        if (otherRoom) {
-                            const otherR = Number(otherRoom[0]);
-                            if (oldTid) ass.rooms[otherR] = oldTid;
-                            else delete ass.rooms[otherR];
-                        } else if (corridorIdx !== -1) {
-                            if (oldTid) ass.corridor[corridorIdx] = oldTid;
-                            else ass.corridor.splice(corridorIdx, 1);
-                        } else if (oldTid) {
-                            ass.corridor.push(oldTid);
+                if(!swapContext)return;
+                const {sessionId,type,key}=swapContext;
+                const newTid=document.getElementById('swap-select').value;
+                if(!newTid){showToast('Vui lòng chọn giám thị thay thế.', 'warning');return;}
+                const ass=state.assignments[sessionId]; if(!ass)return;
+                ass.corridor=ass.corridor||[];
+                const getIds=code=>{const v=ass.rooms[code];return Array.isArray(v)?[...v]:(v?[v]:[]);};
+                const findRoom=tid=>{
+                    for(const [code] of Object.entries(ass.rooms||{})){const arr=getIds(code);const index=arr.indexOf(tid);if(index>=0)return {code,index};}
+                    return null;
+                };
+                if(type==='room'){
+                    const slot=Number(document.getElementById('swap-slot').value)||0;
+                    const ids=getIds(key);
+                    const oldTid=ids[slot]||'';
+                    if(oldTid!==newTid){
+                        const previousRoom=findRoom(newTid);
+                        const previousCorridor=ass.corridor.indexOf(newTid);
+                        if(previousRoom&&previousRoom.code===key){
+                            const arr=getIds(key);
+                            arr[slot]=newTid;
+                            arr[previousRoom.index]=oldTid;
+                            ass.rooms[key]=arr.filter(Boolean);
+                        } else {
+                            if(previousRoom){
+                                const arr=getIds(previousRoom.code);
+                                arr.splice(previousRoom.index,1);
+                                ass.rooms[previousRoom.code]=arr;
+                            } else if(previousCorridor>=0) ass.corridor.splice(previousCorridor,1);
+                            ids[slot]=newTid;
+                            ass.rooms[key]=ids.filter(Boolean);
+                            if(oldTid){
+                                if(previousRoom){
+                                    const arr=getIds(previousRoom.code);
+                                    arr.splice(previousRoom.index,0,oldTid);
+                                    ass.rooms[previousRoom.code]=arr;
+                                } else if(previousCorridor>=0) ass.corridor.splice(previousCorridor,0,oldTid);
+                                else ass.corridor.push(oldTid);
+                            }
                         }
                     }
-                } else if (type === 'corridor') {
-                    const oldTid = key;
-                    if (oldTid !== newTid) {
-                        const otherRoom = Object.entries(ass.rooms).find(([r, pid]) => pid === newTid);
-                        if (otherRoom) {
-                            ass.rooms[Number(otherRoom[0])] = oldTid;
-                            const idx = ass.corridor.indexOf(oldTid);
-                            if (idx !== -1) ass.corridor[idx] = newTid;
-                        }
+                } else if(type==='corridor'){
+                    const oldTid=key;
+                    const oldIndex=ass.corridor.indexOf(oldTid);
+                    if(oldTid!==newTid&&oldIndex>=0){
+                        const previousRoom=findRoom(newTid);
+                        const previousCorridor=ass.corridor.indexOf(newTid);
+                        if(previousCorridor>=0){
+                            ass.corridor[oldIndex]=newTid;
+                            ass.corridor[previousCorridor]=oldTid;
+                        } else if(previousRoom){
+                            const arr=getIds(previousRoom.code);
+                            arr[previousRoom.index]=oldTid;
+                            ass.rooms[previousRoom.code]=arr;
+                            ass.corridor[oldIndex]=newTid;
+                        } else ass.corridor[oldIndex]=newTid;
                     }
                 }
-
                 document.getElementById('swap-modal').classList.remove('open');
-                swapContext = null;
-                saveState();
-                renderAll();
-                showToast('Đã cập nhật phân công giám thị!', 'success');
+                swapContext=null; saveState(); renderAll();
+                showToast('Đã cập nhật vị trí giám thị!', 'success');
             }
 
             // =========================================================================
@@ -1978,7 +1870,7 @@
                     i + 1,
                     t.name,
                     t.dept || '',
-                    t.status === 'other' ? 'Không gác (Công tác khác)' : 'Tham gia gác',
+                    t.status === 'other' ? 'Không gác (Công tác khác)' : (t.status === 'reserve' ? 'Giám thị dự phòng' : 'Tham gia gác'),
                     t.note || ''
                 ]);
                 downloadCSVFile('Mau_Danh_Sach_31_Giao_Vien_THPT_Le_Duan.csv', [headers, ...rows]);
@@ -2081,13 +1973,14 @@
                     const name = String(row[nameKey] || '').trim();
                     if (name && name.toLowerCase() !== 'họ và tên') {
                         const rawStatus = statusKey ? String(row[statusKey]).toLowerCase() : '';
-                        const isOther = /không|khác|điều động|other|0/i.test(rawStatus);
+                        const isReserve = /dự phòng|reserve/i.test(rawStatus);
+                        const isOther = !isReserve && /không|khác|điều động|other|0/i.test(rawStatus);
                         imported.push({
                             id: 'gv_' + Date.now() + '_' + idx,
                             code: formatCode(imported.length + 1),
                             name: name,
                             dept: deptKey ? String(row[deptKey]).trim() : '',
-                            status: isOther ? 'other' : 'active',
+                            status: isOther ? 'other' : (isReserve ? 'reserve' : 'active'),
                             note: noteKey ? String(row[noteKey]).trim() : ''
                         });
                     }
@@ -2106,95 +1999,67 @@
             }
 
             function exportReportCSV() {
-                const otherTeachers = state.teachers.filter(t => t.status === 'other');
-                const rows = [
-                    ['BẢNG PHÂN CÔNG GIÁM THỊ GÁC KIỂM TRA - KIỂM TRA CUỐI HỌC KỲ 1, NĂM HỌC 2026-2027 - TRƯỜNG THPT LÊ DUẨN'],
-                    [`Tổng số: ${state.teachers.length} GV | Tham gia gác: ${state.teachers.length - otherTeachers.length} GV | Công tác khác: ${otherTeachers.length} GV | Số phòng: ${state.roomCount}`],
-                    [],
-                    ['STT', 'Phòng kiểm tra', ...state.sessions.map((s, i) => `Buổi ${i + 1}: ${s.subject} (${formatDateVN(s.date)} - ${s.shift})`)]
-                ];
-
-                const maxRooms = Math.max(1, ...state.sessions.map(s => Number(s.roomCount || state.roomCount)));
-                for (let r = 1; r <= maxRooms; r++) {
-                    const row = [r, formatRoom(r)];
-                    state.sessions.forEach(s => {
-                        if (r > Number(s.roomCount || state.roomCount)) { row.push(''); return; }
-                        const ass = state.assignments[s.id] || { rooms: {} };
-                        const t = state.teachers.find(item => item.id === ass.rooms[r]);
-                        row.push(t ? `${t.code} - ${t.name}` : '');
-                    });
-                    rows.push(row);
-                }
-
-                const corridorRow = ['', 'Giám thị hành lang / Dự bị'];
-                state.sessions.forEach(s => {
-                    const ass = state.assignments[s.id] || { corridor: [] };
-                    const list = (ass.corridor || []).map(id => state.teachers.find(t => t.id === id)).filter(Boolean);
-                    corridorRow.push(list.map(t => `${t.code} - ${t.name}`).join('; '));
+                const other=state.teachers.filter(t=>t.status==='other');
+                const reserve=state.teachers.filter(t=>t.status==='reserve');
+                const allCodes=[...new Set(state.sessions.flatMap(s=>getSessionRoomCodes(s)))].sort((a,b)=>{
+                    const pa=a.match(/^K(\d+)\.(\d+)$/),pb=b.match(/^K(\d+)\.(\d+)$/);
+                    return Number(pa[1])-Number(pb[1])||Number(pa[2])-Number(pb[2]);
                 });
-                rows.push(corridorRow);
-
-                const reserveTeachers = state.teachers.filter(t => t.status === 'reserve');
-                if (reserveTeachers.length) rows.push(['', `Giám thị dự phòng (${reserveTeachers.length} GV)`, reserveTeachers.map(t => `${t.code} - ${t.name}`).join('; ')]);
-                if (otherTeachers.length > 0) {
-                    rows.push(['', `Không gác - Công tác khác (${otherTeachers.length} GV)`, otherTeachers.map(t => `${t.code} - ${t.name}${t.note ? ` (${t.note})` : ''}`).join('; ')]);
-                }
-
-                downloadCSVFile('Phan_Cong_Giam_Thi_HK1_2026_2027_THPT_Le_Duan.csv', rows);
-                showToast('Đã xuất tệp CSV chuẩn UTF-8 mở bằng Excel!', 'success');
+                const rows=[
+                    ['BẢNG PHÂN CÔNG GIÁM THỊ GÁC KIỂM TRA - THPT LÊ DUẨN'],
+                    ['Định mức: Khối 10+11 thi chung Phòng 1–19 (1 giám thị/phòng); Khối 12 thi riêng Phòng 1–11 (2 giám thị/phòng)'],
+                    ['STT','Mã phòng',...state.sessions.map((s,i)=>`Buổi ${i+1} - ${getSessionGroupLabel(s)}: ${s.subject} (${formatDateVN(s.date)} - ${s.shift})`)]
+                ];
+                allCodes.forEach((code,i)=>{
+                    rows.push([i+1,roomCodeLabel(code,true),...state.sessions.map(s=>{
+                        if(!getSessionRoomCodes(s).includes(code))return '';
+                        const ass=state.assignments[s.id]||{rooms:{}};
+                        return getProctorsForRoom(s,ass,code).map((t,j)=>`GT${j+1}: ${t.code} - ${t.name}`).join(' | ');
+                    })]);
+                });
+                rows.push(['','Giám thị hành lang / Dự bị',...state.sessions.map(s=>{
+                    const ass=state.assignments[s.id]||{corridor:[]};
+                    return (ass.corridor||[]).map(id=>state.teachers.find(t=>t.id===id)).filter(Boolean).map(t=>`${t.code} - ${t.name}`).join('; ');
+                })]);
+                if(reserve.length)rows.push(['',`Giám thị dự phòng (${reserve.length})`,reserve.map(t=>`${t.code} - ${t.name}`).join('; ')]);
+                if(other.length)rows.push(['',`Không gác - Công tác khác (${other.length})`,other.map(t=>`${t.code} - ${t.name}${t.note?' ('+t.note+')':''}`).join('; ')]);
+                downloadCSVFile('Phan_Cong_Giam_Thi_PRO_THPT_Le_Duan.csv',rows);
+                showToast('Đã xuất CSV đầy đủ mã phòng và 1–2 giám thị theo khối!', 'success');
             }
 
             function exportReportExcel() {
-                if (typeof XLSX === 'undefined') {
-                    showToast('Đang ở chế độ Offline không có thư viện .xlsx, hệ thống tự động xuất tệp CSV mở trực tiếp bằng Excel!', 'info');
-                    exportReportCSV();
-                    return;
+                if(typeof XLSX==='undefined'){
+                    showToast('Không có thư viện Excel khi offline; hệ thống sẽ xuất CSV UTF-8.', 'info');
+                    exportReportCSV(); return;
                 }
-
-                const wb = XLSX.utils.book_new();
-                const otherTeachers = state.teachers.filter(t => t.status === 'other');
-
-                const ws1Data = [
-                    ['TRƯỜNG THPT LÊ DUẨN', '', '', 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM'],
-                    ['BAN KHẢO THÍ & ĐBCLGD', '', '', 'Độc lập - Tự do - Hạnh phúc'],
-                    [],
-                    ['BẢNG PHÂN CÔNG GIÁM THỊ GÁC KIỂM TRA - CUỐI HỌC KỲ 1, NĂM HỌC 2026-2027'],
-                    [],
-                    ['STT', 'Phòng kiểm tra', ...state.sessions.map((s, i) => `Buổi ${i + 1}: ${s.subject} (${formatDateVN(s.date)} - ${s.shift})`)]
-                ];
-
-                const maxRooms = Math.max(1, ...state.sessions.map(s => Number(s.roomCount || state.roomCount)));
-                for (let r = 1; r <= maxRooms; r++) {
-                    const row = [r, formatRoom(r)];
-                    state.sessions.forEach(s => {
-                        if (r > Number(s.roomCount || state.roomCount)) { row.push(''); return; }
-                        const ass = state.assignments[s.id] || { rooms: {} };
-                        const t = state.teachers.find(item => item.id === ass.rooms[r]);
-                        row.push(t ? `${t.code} - ${t.name}` : '');
-                    });
-                    ws1Data.push(row);
-                }
-
-                const corridorRow = ['', 'Giám thị hành lang / Dự bị'];
-                state.sessions.forEach(s => {
-                    const ass = state.assignments[s.id] || { corridor: [] };
-                    const list = (ass.corridor || []).map(id => state.teachers.find(t => t.id === id)).filter(Boolean);
-                    corridorRow.push(list.map((t, i) => `${i + 1}. ${t.code} - ${t.name}`).join('\n'));
+                const wb=XLSX.utils.book_new();
+                const allCodes=[...new Set(state.sessions.flatMap(s=>getSessionRoomCodes(s)))].sort((a,b)=>{
+                    const pa=a.match(/^K(\d+)\.(\d+)$/),pb=b.match(/^K(\d+)\.(\d+)$/);
+                    return Number(pa[1])-Number(pb[1])||Number(pa[2])-Number(pb[2]);
                 });
-                ws1Data.push(corridorRow);
-
-                const reserveTeachers = state.teachers.filter(t => t.status === 'reserve');
-                if (reserveTeachers.length) ws1Data.push(['', `Giám thị dự phòng (${reserveTeachers.length} GV)`, reserveTeachers.map((t,i) => `${i+1}. ${t.code} - ${t.name}`).join('\\n')]);
-                if (otherTeachers.length > 0) {
-                    ws1Data.push(['', `Không gác - Công tác khác (${otherTeachers.length} GV)`, otherTeachers.map((t, i) => `${i + 1}. ${t.code} - ${t.name}${t.note ? ` (${t.note})` : ''}`).join('\n')]);
-                }
-
-                const ws1 = XLSX.utils.aoa_to_sheet(ws1Data);
-                ws1['!cols'] = [{ wch: 6 }, { wch: 26 }, ...state.sessions.map(() => ({ wch: 28 }))];
-                XLSX.utils.book_append_sheet(wb, ws1, 'BangPhanCong18Phong');
-
-                XLSX.writeFile(wb, 'Phan_Cong_Giam_Thi_HK1_2026_2027_THPT_Le_Duan.xlsx');
-                showToast('Đã xuất tệp Excel (.xlsx) thành công!', 'success');
+                const data=[
+                    ['TRƯỜNG THPT LÊ DUẨN'],
+                    ['BẢNG PHÂN CÔNG GIÁM THỊ GÁC KIỂM TRA — PHIÊN BẢN PRO'],
+                    ['Định mức: Khối 10+11 thi chung Phòng 1–19 (1 giám thị/phòng); Khối 12 thi riêng Phòng 1–11 (2 giám thị/phòng)'],
+                    ['STT','Mã phòng',...state.sessions.map((s,i)=>`Buổi ${i+1} - ${getSessionGroupLabel(s)}: ${s.subject} (${formatDateVN(s.date)} - ${s.shift})`)]
+                ];
+                allCodes.forEach((code,i)=>data.push([i+1,roomCodeLabel(code,true),...state.sessions.map(s=>{
+                    if(!getSessionRoomCodes(s).includes(code))return '';
+                    const ass=state.assignments[s.id]||{rooms:{}};
+                    return getProctorsForRoom(s,ass,code).map((t,j)=>`GT${j+1}: ${t.code} - ${t.name}`).join('\n');
+                })]));
+                data.push(['','Giám thị hành lang / Dự bị',...state.sessions.map(s=>(state.assignments[s.id]?.corridor||[]).map(id=>state.teachers.find(t=>t.id===id)).filter(Boolean).map(t=>`${t.code} - ${t.name}`).join('\n'))]);
+                const reserve=state.teachers.filter(t=>t.status==='reserve');
+                const other=state.teachers.filter(t=>t.status==='other');
+                if(reserve.length)data.push(['',`Giám thị dự phòng (${reserve.length})`,reserve.map(t=>`${t.code} - ${t.name}`).join('\n')]);
+                if(other.length)data.push(['',`Không gác - Công tác khác (${other.length})`,other.map(t=>`${t.code} - ${t.name}${t.note?' ('+t.note+')':''}`).join('\n')]);
+                const ws=XLSX.utils.aoa_to_sheet(data);
+                ws['!cols']=[{wch:7},{wch:14},...state.sessions.map(()=>({wch:36}))];
+                XLSX.utils.book_append_sheet(wb,ws,'PhanCongPRO');
+                const teachersData=[['STT','Mã GT','Họ và tên','Tổ chuyên môn','Trạng thái','Ghi chú'],...state.teachers.map((t,i)=>[i+1,t.code,t.name,t.dept,t.status==='active'?'Tham gia gác':t.status==='reserve'?'Dự phòng':'Công tác khác',t.note])];
+                XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(teachersData),'DanhSachGiaoVien');
+                XLSX.writeFile(wb,'Phan_Cong_Giam_Thi_PRO_THPT_Le_Duan.xlsx');
+                showToast('Đã xuất Excel PRO gồm bảng phân công và danh sách giáo viên!', 'success');
             }
 
             // =========================================================================
@@ -2234,8 +2099,8 @@
                 document.getElementById('file-import-input').addEventListener('change', handleFileImport);
 
                 document.getElementById('btn-reset-demo').addEventListener('click', function() {
-                    showConfirmDialog('Khôi phục dữ liệu mẫu 31 GV', 'Thao tác này sẽ nạp lại danh sách mẫu 31 giáo viên (23 gác thi, 8 công tác khác) và 4 buổi thi chuẩn. Tiếp tục?', function() {
-                        state.roomCount = 18;
+                    showConfirmDialog('Khôi phục dữ liệu mẫu 31 GV', 'Thao tác này sẽ nạp lại danh sách mẫu 31 giáo viên (23 gác thi, 8 công tác khác) và 4 buổi thi mẫu theo khối 12, 10, 11. Tiếp tục?', function() {
+                        state.roomCount = 19;
                         state.teachers = getDefaultTeachers();
                         state.sessions = getDefaultSessions();
                         runAutoAssignment(true);
@@ -2323,15 +2188,33 @@
                 });
 
                 document.getElementById('sessions-table-body').addEventListener('change', function(e) {
-                    const input = e.target.closest('.js-session-rooms');
-                    if (!input) return;
-                    const tr = input.closest('tr');
+                    const tr = e.target.closest('tr');
+                    if (!tr) return;
                     const session = state.sessions.find(x => x.id === tr.getAttribute('data-sid'));
                     if (!session) return;
-                    session.roomCount = Math.max(1, Math.min(60, Number(input.value) || 1));
-                    if (state.assignments[session.id]) delete state.assignments[session.id];
+                    if (e.target.classList.contains('js-session-grade')) {
+                        const nextGrade = e.target.value;
+                        const sameDayOtherGroup = state.sessions.some(other => other.id !== session.id && other.date === session.date && getSessionGrade(other) !== nextGrade);
+                        if (sameDayOtherGroup) {
+                            showToast('Khối 12 phải kiểm tra vào ngày riêng, không trùng ngày kiểm tra chung của khối 10 + 11.', 'warning');
+                            renderSessionsTable();
+                            return;
+                        }
+                        session.grade = nextGrade;
+                        session.roomCount = getGradeConfig(session.grade).defaultRooms;
+                    } else if (e.target.classList.contains('js-session-rooms')) {
+                        const max = getGradeConfig(getSessionGrade(session)).defaultRooms;
+                        session.roomCount = Math.max(1, Math.min(max, Number(e.target.value) || 1));
+                    } else return;
+                    delete state.assignments[session.id];
                     runAutoAssignment(true); saveState(); renderAll();
-                    showToast(`Đã cập nhật ${session.subject}: ${session.roomCount} phòng`, 'success');
+                    showToast(`Đã cập nhật ${session.subject}: ${getSessionGroupLabel(session)}, ${session.roomCount} phòng`, 'success');
+                });
+
+                document.getElementById('session-grade').addEventListener('change', function(e) {
+                    const cfg = getGradeConfig(e.target.value);
+                    document.getElementById('session-room-count').value = cfg.defaultRooms;
+                    document.getElementById('session-room-count').max = cfg.defaultRooms;
                 });
 
                 teachersTbody.addEventListener('click', function(e) {
@@ -2353,24 +2236,9 @@
                 });
 
                 // Tab 2: Cấu hình số phòng & Buổi kiểm tra
-                document.getElementById('config-room-count').addEventListener('change', function(e) {
-                    const val = parseInt(e.target.value, 10);
-                    if (val >= 1 && val <= 60) {
-                        state.roomCount = val;
-                        if (state.sessions.length > 0) runAutoAssignment(true);
-                        saveState();
-                        renderAll();
-                        showToast(`Đã cập nhật số phòng thi thành ${val} phòng.`, 'info');
-                    }
-                });
-
-                document.getElementById('btn-default-18').addEventListener('click', function() {
-                    state.roomCount = 18;
-                    if (state.sessions.length > 0) runAutoAssignment(true);
-                    saveState();
-                    renderAll();
-                    showToast('Đã đặt lại mặc định 18 phòng thi.', 'info');
-                });
+                // Tổng phòng là chỉ số tự tính; số phòng thực tế được cấu hình theo từng buổi/khối.
+                document.getElementById('config-room-count').addEventListener('change', function() {});
+                document.getElementById('btn-default-18').addEventListener('click', function() {});
 
                 document.getElementById('form-add-session').addEventListener('submit', function(e) {
                     e.preventDefault();
@@ -2379,15 +2247,24 @@
                     const time = document.getElementById('session-time').value.trim() || '07:30 - 09:00';
                     const subjectEl = document.getElementById('session-subject');
                     const subject = subjectEl.value.trim();
+                    const grade = document.getElementById('session-grade').value;
+                    const cfg = getGradeConfig(grade);
+                    const roomCount = Math.max(1, Math.min(cfg.defaultRooms, Number(document.getElementById('session-room-count').value) || cfg.defaultRooms));
                     if (!date || !subject) return;
+                    const sameDayOtherGroup = state.sessions.some(existing => existing.date === date && getSessionGrade(existing) !== grade);
+                    if (sameDayOtherGroup) {
+                        showToast('Khối 12 phải kiểm tra vào ngày riêng; hãy chọn ngày khác với lịch kiểm tra chung khối 10 + 11.', 'warning');
+                        return;
+                    }
 
                     state.sessions.push({
                         id: 'ses_' + Date.now(),
-                        date: date,
-                        shift: shift,
-                        time: time,
-                        subject: subject,
-                        roomCount: Math.max(1, Math.min(60, Number(document.getElementById('session-room-count').value) || state.roomCount))
+                        grade,
+                        date,
+                        shift,
+                        time,
+                        subject,
+                        roomCount
                     });
                     subjectEl.value = '';
                     runAutoAssignment(true);
@@ -2432,13 +2309,32 @@
             // =========================================================================
             document.addEventListener('DOMContentLoaded', function() {
                 if (!loadState()) {
-                    state.roomCount = 18;
+                    state.roomCount = 19;
                     state.teachers = getDefaultTeachers();
                     state.sessions = getDefaultSessions();
                     runAutoAssignment(true);
                     saveState();
+                } else {
+                    // Nhận diện lịch mẫu cũ của phiên bản trước và chuyển sang lịch chung 10+11 mới.
+                    const oldDefaultSubjects = ['Ngữ văn', 'Toán', 'Tiếng Anh', 'Vật lý / Lịch sử'];
+                    const isOldDefaultSchedule = Array.isArray(state.sessions) && state.sessions.length === 4 &&
+                        state.sessions.every((session, index) => session.id === `ses_${index + 1}` && session.subject === oldDefaultSubjects[index]);
+                    if (isOldDefaultSchedule) {
+                        state.sessions = getDefaultSessions();
+                        state.assignments = {};
+                        state.roomCount = 19;
+                    }
+                    normalizeAssignments();
+                    // Tự nâng dữ liệu cũ: gộp khối 10+11, đổi mã phòng và bổ sung đủ 2 giám thị cho khối 12.
+                    if (state._needsReassign) runAutoAssignment(true);
                 }
+                state.assignments = state.assignments || {};
+                normalizeAssignments();
+                delete state._needsReassign;
                 bindEvents();
+                const initialGrade = document.getElementById('session-grade').value;
+                document.getElementById('session-room-count').max = getGradeConfig(initialGrade).defaultRooms;
+                document.getElementById('session-room-count').value = getGradeConfig(initialGrade).defaultRooms;
                 renderAll();
             });
         })();
